@@ -1,4 +1,12 @@
 using Asp.Versioning;
+using FluentValidation;
+using HealthChecks.UI.Client;
+using MediatR;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 using SpeakingMatrix.Api.Middlewares;
 using SpeakingMatrix.Application.Behaviors;
 using SpeakingMatrix.Application.Handlers.Auth;
@@ -16,13 +24,6 @@ using SpeakingMatrix.Infra.Data;
 using SpeakingMatrix.Infra.Extensions;
 using SpeakingMatrix.Infra.Repositories;
 using SpeakingMatrix.PersistenceFactory.Factory;
-using FluentValidation;
-using HealthChecks.UI.Client;
-using MediatR;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi;
 using System.Reflection;
 using System.Text;
 using System.Threading.RateLimiting;
@@ -158,7 +159,7 @@ if (app.Environment.IsDevelopment())
 using (IServiceScope scope = app.Services.CreateScope())
 {
     ApplicationDbContext dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    dbContext.Database.EnsureCreated();
+    await dbContext.Database.MigrateAsync();
 }
 
 app.UseHttpsRedirection();
