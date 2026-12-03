@@ -9,3 +9,6 @@ node_modules/
 !.cocoindex_code/settings.yml
 .np-runs/
 __pycache__/
+
+# Agent Harness Logs
+.agents/.logs/

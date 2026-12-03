@@ -1,0 +1,37 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .agents/hooks/pre-tool-guard.mjs"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .agents/hooks/post-edit-format.mjs"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .agents/hooks/stop-verify-gate.mjs"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -8,6 +8,12 @@
 ## 2. Verified Technology & Commands
 - Stack: React 18.3.1, Vite 5.4.8, Tailwind CSS 3.4.13, Web Speech API, FontAwesome 6.
 - Commands (run in `apps/web`): `npm install`, `npm run dev`, `npm run build`, `npm run preview`.
+- Monorepo check (from repo root): `node .agents/scripts/validate.mjs`.
+
+## 2a. Service & Contract-First Boundary
+- Isolate all API calls, fetch clients, and mock/fallback data in `apps/web/src/services/`.
+- UI components (`src/components/`) and hooks (`src/hooks/`) must consume data through `src/services/` rather than hardcoding `fetch` calls or inline mock payloads.
+- Follow Contract-First: align DTO shapes with `docs/specs/` and backend contracts before wiring endpoints.
 
 ## 3. UI/UX Design System (Liquid Glass)
 - Fonts: `font-sans` = Inter; `font-heading` = Space Grotesk (titles/labels).
