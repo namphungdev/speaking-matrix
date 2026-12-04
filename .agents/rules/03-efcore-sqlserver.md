@@ -1,26 +1,26 @@
 ---
 trigger: glob
 globs: services/api/**
-description: EF Core Fluent API standards, MigrateAsync mandate, and strict MonsterASP remote SQL Server safety guardrails.
+description: EF Core DbContext, Entity/AutoMapper conventions, MigrateAsync mandate, and MonsterASP SQL Server guardrails.
 ---
 
 # EF Core & SQL Server Rules
 
-## Schema & Mapping
-- Configure all entities using `IEntityTypeConfiguration<T>` classes in `SpeakingMatrix.Infrastructure/Persistence/Configurations/`. Avoid polluting `SpeakingMatrix.Domain` entities with EF Data Annotations.
-- Explicitly define `HasMaxLength(...)` for string columns and `HasPrecision(...)` for decimal columns to avoid unbounded `nvarchar(max)` or silent truncation in SQL Server.
-- Store timestamps in UTC (`DateTimeOffset` or UTC `DateTime`).
-- Use `.AsNoTracking()` on all read-only queries.
+## Schema & Mapping (Actual Template Pattern)
+- EF Core persistence entities live in `SpeakingMatrix.Infra/Entities/*Entity.cs` and are registered as `DbSet<T>` in `SpeakingMatrix.Infra/Data/ApplicationDbContext.cs`.
+- Map between `SpeakingMatrix.Domain/Entities/*` and `SpeakingMatrix.Infra/Entities/*Entity` in `SpeakingMatrix.Infra/Mapping/EntityMappingProfile.cs` (AutoMapper `14.0.0`).
+- For SQL Server columns, avoid unbounded `nvarchar(max)` on new entities by specifying explicit max lengths/precisions via Fluent API (`OnModelCreating` or `IEntityTypeConfiguration<T>`) or column configuration.
+- Store timestamps in UTC (`DateTimeOffset` or UTC `DateTime`) and use `.AsNoTracking()` on read-only queries.
 
-## Database Startup Rule
-- ALWAYS use `await dbContext.Database.MigrateAsync();` when applying migrations programmatically.
+## Database Startup & Provider
+- `DatabaseFactory.RegisterDatabase` in `SpeakingMatrix.PersistenceFactory` reads `Database:Provider` (`"MSSQL"`) and `ConnectionStrings:Default`.
+- ALWAYS use `await dbContext.Database.MigrateAsync();` in `Program.cs`.
 - **STRICTLY FORBIDDEN:** Never use `EnsureCreated()` or `EnsureCreatedAsync()`, and never ignore async warnings (`CS4014`).
 
 ## Remote SQL Server Guardrail (MonsterASP)
-- The development database is a **remote SQL Server instance on MonsterASP**.
-- **AI Agent Permitted Action:** You MAY generate migration code locally using:
-  `dotnet ef migrations add <MigrationName> --project services/api/SpeakingMatrix/SpeakingMatrix.Infrastructure --startup-project services/api/SpeakingMatrix/SpeakingMatrix.Api`
+- **AI Agent Permitted Action:** Generate migration code locally inside `services/api/SpeakingMatrix`:
+  `dotnet ef migrations add <MigrationName> --project src/SpeakingMatrix.Infra --startup-project src/SpeakingMatrix.Api`
 - **AI Agent FORBIDDEN Actions:**
   - NEVER run `dotnet ef database update`.
   - NEVER run `dotnet ef database drop` or execute destructive SQL against the remote server.
-- Whenever a new migration is created, inspect the generated `Up()` and `Down()` methods, verify the solution builds, and hand off the exact `dotnet ef database update` command for the user to run manually.
+- After generating a migration, inspect `Up()`/`Down()` in `src/SpeakingMatrix.Infra/Migrations/`, verify `dotnet build` passes, and hand off the exact `dotnet ef database update` command to the user.

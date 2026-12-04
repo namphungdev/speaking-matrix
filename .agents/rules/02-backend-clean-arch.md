@@ -1,28 +1,27 @@
 ---
 trigger: glob
 globs: services/api/**
-description: .NET 10 Clean Architecture dependency boundaries, MediatR CQRS conventions, validation, and API response standards.
+description: .NET 10 Clean Architecture dependency boundaries, MediatR CQRS conventions, validation, and BaseResponse standards.
 ---
 
 # Backend Clean Architecture & MediatR Rules
 
-## Project Dependency Direction (Strict)
-1. `SpeakingMatrix.Domain`: Entities, Value Objects, Domain Events, Enums, Domain Exceptions. **Zero external dependencies** (no EF Core, no ASP.NET Core, no MediatR).
-2. `SpeakingMatrix.Application`: CQRS Commands/Queries, Handlers, DTOs, Validators, Interfaces (`IApplicationDbContext`, service abstractions). Depends ONLY on `Domain`.
-3. `SpeakingMatrix.Infrastructure`: EF Core `DbContext`, Entity Configurations, Migrations, Identity, external integrations, `DependencyInjection.cs`. Depends on `Application` (and `Domain`).
-4. `SpeakingMatrix.Api`: Thin Controllers, Middleware, `Program.cs`, DI wiring. Depends on `Application` and `Infrastructure`.
+## Project Dependency Direction (Strict 6-Layer Matrix)
+1. `SpeakingMatrix.Shared`: Shared constants (`UtilConstant`). Zero project references.
+2. `SpeakingMatrix.Domain`: Entities (`AggregateRoot<T>`), `Result`, `DomainException`, Interfaces (`Repository`, `Services`, `Facade`, `IJwtTokenGenerator`), Domain Services, Facades. May ONLY reference `Shared` (no EF Core, no AspNetCore).
+3. `SpeakingMatrix.Application`: CQRS `Commands/<Feature>/`, `Queries/<Feature>/`, `Handlers/<Feature>/`, `Validators/<Feature>/`, `Behaviors/ValidationBehavior.cs`, `DTOs/{Request,Response}/`, `Helpers/ResponseHelper.cs`. Forbidden: `Infra`, `PersistenceFactory`, `Api`, `Microsoft.AspNetCore.Mvc`.
+4. `SpeakingMatrix.Infra`: `ApplicationDbContext`, `Migrations/`, `Entities/*Entity.cs`, `Mapping/EntityMappingProfile.cs` (AutoMapper `14.0.0`), `Repositories/`, `Auth/JwtTokenGenerator.cs`, `Logging/`. Forbidden: `Api`.
+5. `SpeakingMatrix.PersistenceFactory`: `DatabaseFactory` (`MSSQL` / `PostgreSQL` / `SQLite`) + EF HealthChecks. Forbidden: `Api`.
+6. `SpeakingMatrix.Api`: Thin Controllers (`BaseApiController`), Middlewares (`ExceptionHandlingMiddleware`, `MetaFillingMiddleware`), `Program.cs`.
 
-## CQRS & MediatR Conventions
-- Organize features in `SpeakingMatrix.Application/Features/<FeatureName>/` with clear separation between `Commands/` and `Queries/`.
-- Every mutating operation is a `Command`; every read operation is a `Query`.
-- Controllers MUST stay thin: bind input, dispatch via `ISender.Send(request, cancellationToken)`, and map the result to an `ActionResult`. Zero business logic or direct `DbContext` access in Controllers.
-- Always propagate `CancellationToken` through Controllers, MediatR Handlers, and EF Core async calls.
-- Never expose Domain entities directly from API endpoints; always return explicit DTOs matching the agreed API Contract.
-
-## Validation & Error Handling
-- Validate all incoming Commands/Queries at the Application boundary (e.g., FluentValidation pipeline behavior or explicit guard checks).
-- Return consistent HTTP status codes and structured error responses (`ProblemDetails` / standardized API error shape) — never leak raw stack traces or SQL exceptions to clients.
+## CQRS, Validation & Response Conventions
+- Every mutating operation is a `Command` in `Commands/<Feature>/`; every read operation is a `Query` in `Queries/<Feature>/`.
+- Controllers inherit `BaseApiController` (`[Authorize]`, `InjectMetaIfMissing<T>`), dispatch via `IMediator.Send(request, cancellationToken)`, and wrap responses using `ResponseHelper.Success(data)` / `ResponseHelper.Fail<T>(...)` (`BaseResponse<T>`).
+- Validate inputs with FluentValidation in `Validators/<Feature>/`; `ValidationBehavior` throws `DomainException(..., 400, errors)`, handled by `ExceptionHandlingMiddleware`.
+- Never expose Domain or Infra entities directly from endpoints; always return explicit Response DTOs.
+- Keep `MediatR` (`12.5.0`) and `AutoMapper` (`14.0.0`) pinned to free versions.
 
 ## Build Verification
 - After backend edits, verify with:
-  `dotnet build services/api/SpeakingMatrix/SpeakingMatrix.slnx`
+  `dotnet build services/api/SpeakingMatrix/SpeakingMatrix.sln --nologo -v q`
+  `dotnet test services/api/SpeakingMatrix/SpeakingMatrix.sln --no-build --nologo -v q`
