@@ -20,16 +20,20 @@ function logBlock(toolName, reason, detail) {
   }
 }
 
+const PUBLIC_ENV_ALLOWLIST = /(?:^|[\\/])\.env\.(?:example|development|test)$/i;
+
 const SECRET_FILE_PATTERNS = [
   /(?:^|[\\/])\.env(?:\.[^\\/\s"']*)?$/i,
-  /(?:^|[\\/])appsettings\.(?:Development|Production)\.json$/i,
+  /(?:^|[\\/])appsettings\.(?!example\.json$)[^\\/\s"']+\.json$/i,
   /(?:^|[\\/])secrets\.json$/i,
+  /\.(?:key|pfx|pem)$/i,
 ];
 
 const SECRET_INLINE_PATTERNS = [
-  /(?:^|[\s"'`=])\.env(?:\.[A-Za-z0-9_.-]+)?(?=$|[\s"'`])/i,
-  /appsettings\.(?:Development|Production)\.json/i,
+  /(?:^|[\s"'`=\\/])\.env(?:\.(?!(?:example|development|test)(?:$|[\s"'`]))[A-Za-z0-9_.-]+)?(?=$|[\s"'`])/i,
+  /appsettings\.(?!example\.json\b)[A-Za-z0-9_.-]+\.json/i,
   /\bsecrets\.json\b/i,
+  /\S+\.(?:key|pfx|pem)\b/i,
 ];
 
 const DESTRUCTIVE_COMMAND_PATTERNS = [
@@ -50,6 +54,7 @@ const DESTRUCTIVE_COMMAND_PATTERNS = [
 function checkSecretPath(candidate) {
   if (!candidate || typeof candidate !== 'string') return null;
   const trimmed = candidate.trim();
+  if (PUBLIC_ENV_ALLOWLIST.test(trimmed)) return null;
   for (const re of SECRET_FILE_PATTERNS) {
     if (re.test(trimmed)) return `Access to secret file "${trimmed}" is blocked`;
   }

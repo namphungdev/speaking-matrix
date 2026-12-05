@@ -1,28 +1,30 @@
 ---
 trigger: glob
 globs: apps/web/**
-description: React 18 + Vite + Tailwind CSS (JSX) architecture, logic/UI separation, and Contract-First API integration.
+description: React 18 + Vite + TypeScript (Bulletproof React) architecture, ESLint feature boundaries, Contract-First API layer, and yarn quality gates.
 ---
 
-# Frontend React + Vite + Tailwind Rules
+# Frontend React + Vite + TypeScript Rules (`apps/web`)
 
 ## Stack & Language Discipline
-- Stack: React 18, Vite, Tailwind CSS, **JavaScript / JSX** (`.jsx` for React components, `.js` for hooks, services, and data modules).
-- Do NOT introduce TypeScript files (`.ts`/`.tsx`) unless explicitly requested and approved in a migration plan.
+- Stack: React 18, Vite 5, **TypeScript (strict)**, Tailwind CSS (`apps/web/tailwind.config.cjs`, `apps/web/src/index.css`), Radix UI, TanStack Query, Axios, Zod, Zustand, Vitest + MSW.
+- Always use **`yarn`** (never `npm` or `pnpm`) and LF line endings (`linebreak-style: unix`).
+- Reference `apps/web/docs/` (`project-structure.md`, `components-styling.md`, `state-and-api.md`, `testing.md`) as **read-only**; Root `/docs/` (`docs/design-rules.md`, `docs/specs/`, `docs/contracts/`, `docs/prototypes/`, `docs/plans/`) always takes precedence.
 
-## Structure & Separation of Concerns
-Follow the existing `apps/web/src/` layout:
-- `src/components/`: Presentational and feature UI components (`.jsx`). Keep them focused on rendering and user interaction.
-- `src/hooks/`: Custom hooks (`use*.js`) encapsulating reusable state, browser APIs (e.g., `useSpeech.js`), and async data-fetching logic.
-- `src/services/` (or `src/api/`): Centralized HTTP client and endpoint modules when integrating with the .NET backend. Never scatter raw `fetch()` calls directly inside UI components.
-- `src/data/`: Static fallback/mock data modules.
+## Bulletproof React Boundaries
+- **Unidirectional flow (`shared -> features -> app`):**
+  - `src/components`, `src/hooks`, `src/lib`, `src/types`, `src/utils` NEVER import from `src/features` or `src/app`.
+  - `src/features/*` NEVER import from `src/app` or sibling features.
+  - No barrel files (`index.ts`) inside `src/features/*`; import target files directly using `@/` alias.
+- **ESLint Boundary Rule:** Every new feature under `apps/web/src/features/<feature>/` MUST register its `import/no-restricted-paths` zone in `apps/web/.eslintrc.cjs`.
+- **Browser / Hardware Hooks:** Place Web Speech API, Microphone, MediaRecorder, or Audio hooks in `apps/web/src/lib/` or `apps/web/src/hooks/`, NEVER inside `src/features/<feature>/api/`.
+- **Naming:** `kebab-case` for files/folders (`eslint-plugin-check-file`), `PascalCase` for React components.
 
-## Contract-First API Alignment
-- Request payloads, query parameters, and response fields MUST strictly match the frozen API Contract / Swagger DTOs from `SpeakingMatrix.Api`.
-- Read API base URLs from Vite environment variables (`import.meta.env.VITE_API_BASE_URL`). Never hardcode production URLs or auth secrets in frontend code.
-- Handle loading, empty, and error states explicitly in UI components.
+## Contract-First API & Styling
+- Use shared `api` client (`apps/web/src/lib/api-client.ts`, reading `VITE_APP_API_URL`) + TypeScript types + Zod schemas + TanStack Query hooks in `apps/web/src/features/<feature>/api/` matching `docs/contracts/<feature>.json` (`camelCase`).
+- Map `:root` design tokens from `docs/design-rules.md` into `apps/web/src/index.css` and `apps/web/tailwind.config.cjs`; never copy-paste raw prototype HTML into `src/`.
+- Explicitly handle all 4 UI states: **Default / Loading / Empty / Error**.
 
-## Styling & Verification
-- Use Tailwind CSS utility classes consistently with `tailwind.config.js` and `src/index.css`; avoid adding unnecessary inline styles or external CSS frameworks.
-- After frontend edits, verify the production bundle compiles cleanly:
-  `npm --prefix apps/web run build`
+## Automated Quality Gate (run inside `apps/web/`)
+Before finishing any frontend edit, all 4 checks must exit `0`:
+`yarn check-types && yarn lint && yarn test --run && yarn build`

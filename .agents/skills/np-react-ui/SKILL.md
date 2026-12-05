@@ -1,28 +1,31 @@
 ---
 name: np-react-ui
-description: Builds React 18 + Vite + Tailwind CSS JSX frontend features using a Mock-First 3-tier service/hook/component architecture aligned with Contract-First API specs. Use when implementing UI components, custom hooks, apiClient, or mock services in apps/web.
+description: Builds React 18 + Vite + TypeScript (Bulletproof React) frontend features aligned with Canvas-Driven prototypes and Contract-First JSON specs. Use when implementing feature API layers, Zod schemas, TanStack Query hooks, Radix/Tailwind components, or ESLint feature boundaries in apps/web.
 ---
 
-# NP React UI (Mock-First & Contract-Aligned)
+# NP React UI (Bulletproof React + Canvas-Driven Contract)
 
 ## 1. Pre-Flight & Contract Alignment
-- Read the frozen `docs/specs/<NNN>-<feature-slug>.md` (API Contract & UI State Mapping) and `apps/web/specs/prototype.html` (or Figma) if present.
-- **No Contract Drift:** Request payloads and response property names MUST match the `camelCase` JSON Contract in the Spec 100%.
+- Read `docs/specs/<feature>.md`, `docs/contracts/<feature>.json`, `docs/design-rules.md`, `docs/prototypes/<feature>.html` (if present), and `docs/plans/<feature>-fe-plan.md`.
+- **No Contract Drift:** Request payloads and response fields MUST match `docs/contracts/<feature>.json` (`camelCase`) 100%.
+- **No Raw HTML Copy-Paste:** Reconstruct UI cleanly with React + TypeScript + Tailwind tokens (`apps/web/src/index.css`, `apps/web/tailwind.config.cjs`) + Radix UI primitives.
 
-## 2. Three-Tier Frontend Architecture (`apps/web/src/`)
-Build in order without mixing API calls into UI components:
-1. **Shared HTTP Client (`src/services/apiClient.js`):** Create once if missing.
-   - Read base URL from `import.meta.env.VITE_API_BASE_URL` (no hardcoded URLs/secrets).
-   - Attach `Authorization: Bearer <token>` when present.
-   - Unwrap `BaseResponse<T>` (`{ code, data, error, details }`) and normalize errors into `{ code, message, details }`.
-2. **Feature Service (`src/services/<feature>Service.js`):**
-   - Support **Mock-First mode** (e.g., via flag or initial mock implementation) returning Promises with exact Contract DTOs and the same `{ code, message, details }` error shape as `apiClient.js` so UI/Hooks never change when switching to Real API.
-3. **Custom Hook (`src/hooks/use<Feature>.js`):**
-   - Manage `data`, `loading`, `error` states, `AbortController` cleanup, and call only `<feature>Service.js` (never raw `fetch`).
-4. **UI Components (`src/components/*.jsx`):**
-   - Pure `.jsx` + Tailwind CSS matching existing styling.
-   - Consume state/actions strictly through hooks/services.
-   - Render all 4 states explicitly: `loading`, `empty`, `error`, `success`.
+## 2. Bulletproof React Implementation (`apps/web/`)
+1. **ESLint Feature Boundary:** Add the new `./src/features/<feature>` zone to `import/no-restricted-paths` in `apps/web/.eslintrc.cjs`.
+2. **Typed API Layer (`apps/web/src/features/<feature>/api/`):**
+   - Use shared `api` client (`@/lib/api-client`, reading `VITE_APP_API_URL` and attaching `Authorization: Bearer`).
+   - Define TypeScript types, Zod validation schemas, Axios fetchers, and TanStack Query hooks (`useQuery`/`useMutation`).
+   - For unit/integration tests, add MSW handlers in `apps/web/src/testing/mocks/` so `yarn test --run` runs offline without the BE server.
+3. **Browser / Hardware Hooks:** Place Web Speech API, Microphone, MediaRecorder, or Audio hooks in `apps/web/src/lib/` or `apps/web/src/hooks/` (never inside `features/<feature>/api/`).
+4. **UI Components (`apps/web/src/features/<feature>/components/`):**
+   - Strict TypeScript (`.tsx`), `kebab-case` filenames, `PascalCase` components, no barrel files (`index.ts`), `@/` imports, LF line endings.
+   - Handle all 4 states explicitly: **Default / Loading / Empty / Error**.
 
-## 3. Verification
-- Run `npm --prefix apps/web run build` and confirm 0 errors.
+## 3. Automated Quality Gate (run inside `apps/web/`)
+All 4 checks must exit `0`:
+```bash
+yarn check-types
+yarn lint
+yarn test --run
+yarn build
+```

@@ -174,7 +174,19 @@ function main() {
     }
   }
 
-  if (ok && !runCommand('[4/4] Frontend Build', 'npm run build', WEB_PATH)) {
+  if (ok && !runCommand('[4/7] Frontend Type Check', 'corepack yarn check-types', WEB_PATH)) {
+    ok = false;
+  }
+
+  if (ok && !runCommand('[5/7] Frontend Lint & Boundaries', 'corepack yarn lint', WEB_PATH)) {
+    ok = false;
+  }
+
+  if (ok && !runCommand('[6/7] Frontend Unit Tests', 'corepack yarn test --run', WEB_PATH)) {
+    ok = false;
+  }
+
+  if (ok && !runCommand('[7/7] Frontend Build', 'corepack yarn build', WEB_PATH)) {
     ok = false;
   }
 

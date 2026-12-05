@@ -1,3 +1,9 @@
 np-provenance.jsonl merge=union
 *.sh text eol=lf
 .claude/bin/* text eol=lf
+apps/web/** text eol=lf
+apps/web/**/*.png binary
+apps/web/**/*.jpg binary
+apps/web/**/*.svg text eol=lf
+apps/web/**/*.ico binary
+apps/web/**/*.woff* binary

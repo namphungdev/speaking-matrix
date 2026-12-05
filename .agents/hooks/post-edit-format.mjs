@@ -44,10 +44,10 @@ function main() {
   const ext = path.extname(absPath).toLowerCase();
 
   if (ext === '.cs') {
-    const slnPath = path.join(API_PATH, 'SpeakingMatrix.slnx');
+    const slnPath = path.join(API_PATH, 'SpeakingMatrix.sln');
     if (fs.existsSync(slnPath)) {
       const rel = path.relative(API_PATH, absPath);
-      spawnSync(`dotnet format SpeakingMatrix.slnx --include "${rel}" --verbosity quiet`, {
+      spawnSync(`dotnet format SpeakingMatrix.sln --include "${rel}" --verbosity quiet`, {
         cwd: API_PATH,
         shell: true,
         stdio: 'ignore',
