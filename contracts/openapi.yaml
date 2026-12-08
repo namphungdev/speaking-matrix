@@ -1,0 +1,70 @@
+openapi: 3.1.0
+info:
+  title: Speaking Matrix API
+  version: 0.1.0
+  description: >
+    Single Canonical API Contract (Living Truth) for Speaking Matrix.
+    Updated strictly through Step 3 (np-contract-freeze) or the 7-Step Contract
+    Change Protocol (np-contract-change). Backend Swagger/OpenAPI tooling must
+    never overwrite this file.
+servers:
+  - url: http://localhost:5000
+    description: Local development / isolated test server
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Service health status
+      tags:
+        - System
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    HealthResponse:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          example: Healthy
+    ApiErrorDetail:
+      type: object
+      required:
+        - field
+        - message
+      properties:
+        field:
+          type: string
+        message:
+          type: string
+    BaseErrorResponse:
+      type: object
+      required:
+        - code
+        - error
+      properties:
+        code:
+          type: integer
+          format: int32
+        data:
+          type: "null"
+        error:
+          type: string
+        details:
+          type:
+            - array
+            - "null"
+          items:
+            $ref: "#/components/schemas/ApiErrorDetail"

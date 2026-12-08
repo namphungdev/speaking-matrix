@@ -1,0 +1,60 @@
+# Speaking Matrix — Declarative Harness Policy (Single Source of Truth)
+# Parsed by zero-dependency Node.js ESM harness scripts (harness/hooks/_lib/policy-loader.mjs).
+
+version: "1.1"
+
+git:
+  protected_branches:
+    - main
+    - master
+
+context_budget:
+  max_root_agents_lines: 150
+  max_bootstrap_bytes: 32768
+
+protected_paths:
+  # Hard-blocked at Layer 2 (exit code 2) for all agent writes/deletes
+  hard_immutable:
+    - harness/**
+    - .githooks/**
+    - .github/workflows/**
+    - CODEOWNERS
+    - .agents/hooks.json
+    - .claude/settings.json
+  # Immutable only when existing file contains YAML frontmatter status: accepted
+  immutable_when_accepted:
+    - docs/decisions/*.md
+  # Allowed for drafting/editing by agents; governed by CODEOWNERS at Layer 3
+  codeowners_gated:
+    - AGENTS.md
+    - CLAUDE.md
+    - .clinerules
+    - docs/decisions/INDEX.md
+    - docs/decisions/0000-template.md
+    - docs/specs/**
+    - contracts/**
+
+secrets:
+  allowed_public_env_files:
+    - .env.test
+    - .env.example
+    - .env.test.example
+    - apps/web/.env.development
+    - apps/web/.env.example-e2e
+    - apps/web/.env.test
+    - apps/web/.env.example
+    - apps/web/.env.test.example
+    - appsettings.example.json
+
+contracts:
+  root_dir: contracts
+  canonical_file: contracts/openapi.yaml
+  allow_remote_refs: false
+  allow_absolute_refs: false
+  allow_parent_traversal: false
+
+backend:
+  solution_path: services/api/SpeakingMatrix/SpeakingMatrix.sln
+  pinned_packages:
+    MediatR: "12.5.0"
+    AutoMapper: "14.0.0"

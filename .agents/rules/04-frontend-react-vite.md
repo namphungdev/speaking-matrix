@@ -1,7 +1,7 @@
 ---
 trigger: glob
 globs: apps/web/**
-description: React 18 + Vite + TypeScript (Bulletproof React) architecture, ESLint feature boundaries, Contract-First API layer, and yarn quality gates.
+description: React 18 + Vite + TypeScript (Bulletproof React) architecture, ESLint feature boundaries, OpenAPI Contract-First layer, and quality gates.
 ---
 
 # Frontend React + Vite + TypeScript Rules (`apps/web`)
@@ -9,7 +9,7 @@ description: React 18 + Vite + TypeScript (Bulletproof React) architecture, ESLi
 ## Stack & Language Discipline
 - Stack: React 18, Vite 5, **TypeScript (strict)**, Tailwind CSS (`apps/web/tailwind.config.cjs`, `apps/web/src/index.css`), Radix UI, TanStack Query, Axios, Zod, Zustand, Vitest + MSW.
 - Always use **`yarn`** (never `npm` or `pnpm`) and LF line endings (`linebreak-style: unix`).
-- Reference `apps/web/docs/` (`project-structure.md`, `components-styling.md`, `state-and-api.md`, `testing.md`) as **read-only**; Root `/docs/` (`docs/design-rules.md`, `docs/specs/`, `docs/contracts/`, `docs/prototypes/`, `docs/plans/`) always takes precedence.
+- Reference `apps/web/docs/` as **read-only**; Root `/docs/` (`docs/sop.md`, `docs/specs/###-feature/`, `docs/specs/_shared/design-tokens.md`, `docs/plans/`) and `contracts/openapi.yaml` always take precedence.
 
 ## Bulletproof React Boundaries
 - **Unidirectional flow (`shared -> features -> app`):**
@@ -21,10 +21,7 @@ description: React 18 + Vite + TypeScript (Bulletproof React) architecture, ESLi
 - **Naming:** `kebab-case` for files/folders (`eslint-plugin-check-file`), `PascalCase` for React components.
 
 ## Contract-First API & Styling
-- Use shared `api` client (`apps/web/src/lib/api-client.ts`, reading `VITE_APP_API_URL`) + TypeScript types + Zod schemas + TanStack Query hooks in `apps/web/src/features/<feature>/api/` matching `docs/contracts/<feature>.json` (`camelCase`).
-- Map `:root` design tokens from `docs/design-rules.md` into `apps/web/src/index.css` and `apps/web/tailwind.config.cjs`; never copy-paste raw prototype HTML into `src/`.
-- Explicitly handle all 4 UI states: **Default / Loading / Empty / Error**.
-
-## Automated Quality Gate (run inside `apps/web/`)
-Before finishing any frontend edit, all 4 checks must exit `0`:
-`yarn check-types && yarn lint && yarn test --run && yarn build`
+- Import generated API types from `apps/web/src/types/openapi.generated.ts` (generated from `contracts/openapi.yaml` via `yarn contract:gen`); never hand-write duplicate API DTOs.
+- Use shared `api` client (`apps/web/src/lib/api-client.ts`, reading `VITE_APP_API_URL`) + Zod schemas + TanStack Query hooks in `apps/web/src/features/<feature>/api/`.
+- Translate `docs/specs/###-feature/prototype.html` cleanly into React components using `docs/specs/_shared/design-tokens.md` tokens; never copy-paste raw prototype HTML.
+- Explicitly handle all required UI states: **Populated / Empty / Loading / Error / Validation**. Zero inline lint disables (`[BS-1]`).

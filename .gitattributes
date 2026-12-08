@@ -1,6 +1,8 @@
-np-provenance.jsonl merge=union
 *.sh text eol=lf
-.claude/bin/* text eol=lf
+*.mjs text eol=lf
+.githooks/* text eol=lf
+harness/** text eol=lf
+contracts/** text eol=lf
 apps/web/** text eol=lf
 apps/web/**/*.png binary
 apps/web/**/*.jpg binary

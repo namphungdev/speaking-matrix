@@ -2,19 +2,38 @@
 node_modules/
 **/node_modules/
 
-# Visual Studio
+# Ephemeral agent workspace & generated adapter skill mirrors
+.work/
+.claude/skills/
+.cline/skills/
+
+# Visual Studio & IDE
 .vs/
-# np harness
-.cocoindex_code/*
-!.cocoindex_code/settings.yml
-.np-runs/
 __pycache__/
 
 # Agent Harness Logs
 .agents/.logs/
 
-# Frontend build & local env overrides
+# Secrets & Environment Files (block real .env*, allow disposable test/example configs)
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.test
+!**/.env.example
+!**/.env.test.example
+!apps/web/.env.development
+!apps/web/.env.example-e2e
+
+# Backend secrets & certificates
+**/secrets.json
+*.key
+*.pfx
+*.pem
+**/appsettings.*.json
+!**/appsettings.json
+!**/appsettings.Development.json
+!**/appsettings.example.json
+
+# Frontend build
 apps/web/dist/
-apps/web/.env
-apps/web/.env.local
-apps/web/.env.*.local

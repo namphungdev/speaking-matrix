@@ -1,0 +1,15 @@
+check_id	phases	cwd	command	description
+skills-validate	fast,pre-commit,pre-push,ci	.	node harness/checks/skills-validate.mjs	Validate Agent Skills frontmatter, <500 lines, 1-level refs, prompt-injection notice, and adapter sync
+no-inline-disables	fast,pre-commit,pre-push,ci	.	node harness/checks/no-inline-disables.mjs	[BS-1] Block unapproved inline lint, typecheck, and compiler suppressions
+openapi-ref-allowlist	fast,pre-commit,pre-push,ci	.	node harness/checks/openapi-ref-allowlist.mjs	Enforce contracts/ $ref allowlist (no remote, absolute, or parent-traversal refs)
+secrets-and-paths	fast,pre-commit,pre-push,ci	.	node harness/checks/secrets-and-paths.mjs	Block leaked secrets, real .env files, and unauthorized accepted-ADR or harness edits
+context-budget	fast,pre-commit,pre-push,ci	.	node harness/checks/context-budget.mjs	Verify root AGENTS.md <=150 lines, CLAUDE.md == @AGENTS.md, and bootstrap < 32 KiB
+arch-boundaries	fast,pre-commit,pre-push,ci	.	node harness/checks/arch-boundaries.mjs	Enforce .NET 6-layer Clean Architecture references and pinned MediatR/AutoMapper versions
+doc-garden-links	pre-commit,pre-push,ci	.	node harness/checks/doc-garden-links.mjs	Verify relative doc links, spec frontmatter, ADR INDEX sync, and zero legacy path drift
+tests-not-weakened	pre-commit,pre-push,ci	.	node harness/checks/tests-not-weakened.mjs	[PATCH v1.1] Block test deletions, skip markers, assertion drops, or coverage regressions
+be-build	pre-push,ci	services/api/SpeakingMatrix	dotnet build SpeakingMatrix.sln --nologo -v q	Build .NET 10 backend solution
+be-test	pre-push,ci	services/api/SpeakingMatrix	dotnet test SpeakingMatrix.sln --no-build --nologo -v q	Run backend xUnit test suite
+fe-typecheck	pre-push,ci	apps/web	node ./node_modules/typescript/bin/tsc --project tsconfig.json --pretty --noEmit	Run frontend TypeScript strict typecheck
+fe-lint	pre-push,ci	apps/web	node ./node_modules/eslint/bin/eslint.js src --ignore-path .gitignore	Run frontend ESLint and Bulletproof React boundary checks
+fe-test	pre-push,ci	apps/web	node ./node_modules/vitest/vitest.mjs run	Run frontend Vitest component/unit test suite
+fe-build	pre-push,ci	apps/web	node ./node_modules/vite/bin/vite.js build --base=/	Run frontend Vite production bundle build

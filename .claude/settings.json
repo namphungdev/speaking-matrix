@@ -6,32 +6,44 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/bin/bootstrap.sh\" --session",
-            "timeout": 600,
-            "async": true
-          }
-        ]
-      },
-      {
-        "matcher": "startup",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/np-auto-setup.sh\"",
-            "timeout": 1800,
-            "async": true
+            "command": "node harness/hooks/session-start.mjs",
+            "timeout": 30
           }
         ]
       }
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": ".*",
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/bin/_py.sh\" \"$CLAUDE_PROJECT_DIR/.claude/scripts/allow_own_script.py\"",
-            "timeout": 10
+            "command": "node harness/hooks/pre-tool-use.mjs",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node harness/hooks/post-tool-use.mjs",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node harness/hooks/stop.mjs",
+            "timeout": 60
           }
         ]
       }

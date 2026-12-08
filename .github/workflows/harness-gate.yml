@@ -1,0 +1,115 @@
+name: Harness & Quality Gate
+
+on:
+  pull_request:
+    branches: [main, master]
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  harness-integrity-and-fixtures:
+    name: harness-integrity-and-fixtures
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Enforce trunk harness checkout on PRs (§1.5 with first-PR bootstrap fallback)
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          BASE_REF="${{ github.base_ref }}"
+          if git cat-file -e "origin/${BASE_REF}:harness/checks.tsv" 2>/dev/null; then
+            echo "Checking out immutable harness/ from origin/${BASE_REF} per AGENT_HARNESS_STANDARD.md §1.5..."
+            git checkout "origin/${BASE_REF}" -- harness/
+          else
+            echo "::notice::Bootstrap PR detected (harness/ does not exist on origin/${BASE_REF} yet). Using PR branch harness/ for initial setup only."
+          fi
+
+      - name: Run Deliberate-Violation Fixture Suite
+        run: node harness/fixtures/run-fixtures.mjs
+
+  deterministic-checks-tsv:
+    name: deterministic-checks-tsv
+    runs-on: ubuntu-latest
+    needs: [harness-integrity-and-fixtures]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Enforce trunk harness checkout on PRs (§1.5 with first-PR bootstrap fallback)
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          BASE_REF="${{ github.base_ref }}"
+          if git cat-file -e "origin/${BASE_REF}:harness/checks.tsv" 2>/dev/null; then
+            git checkout "origin/${BASE_REF}" -- harness/
+          else
+            echo "::notice::Bootstrap PR detected (origin/${BASE_REF}:harness/checks.tsv absent). Running PR branch harness/."
+          fi
+
+      - name: Run Deterministic Governance & Safety Checks
+        run: node harness/checks/run-all.mjs --phase pre-commit
+
+  backend-build-and-test:
+    name: backend-build-and-test
+    runs-on: ubuntu-latest
+    needs: [harness-integrity-and-fixtures]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build & Test Backend Solution
+        working-directory: services/api/SpeakingMatrix
+        run: |
+          dotnet build SpeakingMatrix.sln --nologo -v q
+          dotnet test SpeakingMatrix.sln --no-build --nologo -v q
+
+  frontend-verify:
+    name: frontend-verify
+    runs-on: ubuntu-latest
+    needs: [harness-integrity-and-fixtures]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "yarn"
+          cache-dependency-path: apps/web/yarn.lock
+
+      - name: Install Frontend Dependencies
+        working-directory: apps/web
+        run: yarn install --frozen-lockfile
+
+      - name: Run Frontend Typecheck, Lint, Unit Tests & Build
+        working-directory: apps/web
+        run: |
+          yarn check-types
+          yarn lint
+          yarn test --run
+          yarn build

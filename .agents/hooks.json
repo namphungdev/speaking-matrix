@@ -1,12 +1,23 @@
 {
   "hooks": {
+    "SessionStart": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node harness/hooks/session-start.mjs"
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": ".*",
         "hooks": [
           {
             "type": "command",
-            "command": "node .agents/hooks/pre-tool-guard.mjs"
+            "command": "node harness/hooks/pre-tool-use.mjs"
           }
         ]
       }
@@ -17,7 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .agents/hooks/post-edit-format.mjs"
+            "command": "node harness/hooks/post-tool-use.mjs"
           }
         ]
       }
@@ -28,7 +39,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .agents/hooks/stop-verify-gate.mjs"
+            "command": "node harness/hooks/stop.mjs"
           }
         ]
       }
