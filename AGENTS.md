@@ -19,7 +19,7 @@ Delegate stack-specific conventions and CLI commands to nested guides:
 - **Frontend (`apps/web/`):** Read [apps/web/AGENTS.md](apps/web/AGENTS.md) — React 18 + Vite 5 + TypeScript (Bulletproof React), Tailwind CSS, Vitest, MSW, Playwright, OpenAPI typegen. (`apps/web/docs/` is read-only template reference; Root `/docs/` always wins.)
 - **Backend (`services/api/SpeakingMatrix/`):** Read [services/api/AGENTS.md](services/api/AGENTS.md) — .NET 10 Clean Architecture, MediatR `12.5.0`, AutoMapper `14.0.0`, EF Core 10, xUnit, isolated `Testing` DB profile. (`services/api/docs/` is read-only template reference.)
 - **Agent Harness (`harness/`):** Tool-agnostic hooks (`harness/hooks/`), 0-token checks (`harness/checks/`), policy ([harness/policy.yaml](harness/policy.yaml)), check registry ([harness/checks.tsv](harness/checks.tsv)), and deliberate-violation fixtures (`harness/fixtures/`).
-- **Agent Skills (`.agents/skills/np-*/`):** Canonical skill source of truth (mirrored to `.claude/skills/` and `.cline/skills/` via `node harness/scripts/sync-adapters.mjs --sync`).
+- **Agent Skills (`.agents/skills/np-*/`):** Canonical skill source of truth (mirrored to `.claude/skills/` via `node harness/scripts/sync-adapters.mjs --sync`).
 
 ## 3. Canonical Verification & Utility Commands
 All deterministic 0-token checks are registered in [harness/checks.tsv](harness/checks.tsv) (Node.js ESM, cross-platform):

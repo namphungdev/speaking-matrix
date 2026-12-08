@@ -16,7 +16,6 @@ import { REPO_ROOT } from '../hooks/_lib/policy-loader.mjs';
 const SOURCE_DIR = path.join(REPO_ROOT, '.agents', 'skills');
 const TARGETS = [
   path.join(REPO_ROOT, '.claude', 'skills'),
-  path.join(REPO_ROOT, '.cline', 'skills'),
 ];
 
 function collectSkillFiles(baseDir) {

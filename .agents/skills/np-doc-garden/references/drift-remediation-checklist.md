@@ -5,7 +5,6 @@ Use this checklist alongside `harness/checks.tsv` to audit and remediate reposit
 ## 1. Context Budget & Navigation Hygiene
 - Root `AGENTS.md` remains a concise navigation map (`<= 150` lines) with zero stale pointers.
 - `CLAUDE.md` contains strictly the single import line `@AGENTS.md`.
-- `.clinerules` points cleanly to `AGENTS.md` and `.agents/skills/`.
 - Total initial bootstrap (`AGENTS.md` + `CLAUDE.md` + `docs/decisions/INDEX.md` + Tier 1 metadata of all skills) stays well below `32 KiB` (`32,768` bytes).
 
 ## 2. Living Documentation & ADR Integrity
@@ -17,7 +16,7 @@ Use this checklist alongside `harness/checks.tsv` to audit and remediate reposit
 
 ## 3. Skill Packaging & Multi-Tool Adapter Hygiene
 - Every skill in `.agents/skills/*` passes `skills-validate` (valid frontmatter, `< 500` lines, verbatim §1.7 Prompt Injection Defense Block, 100% English, 1-level links only, zero duplicate gatekeeper scripts).
-- Multi-tool adapter mirrors (`.claude/skills/`, `.cline/skills/`) match canonical `.agents/skills/` with zero hash drift.
+- Multi-tool adapter mirror (`.claude/skills/`) matches canonical `.agents/skills/` with zero hash drift.
 
 ## 4. Protected-Path Separation Rule
 - **Agent-Fixable (Bucket A):** Broken doc links, outdated `docs/` prose, `docs/decisions/INDEX.md` alignment, orphan legacy docs.

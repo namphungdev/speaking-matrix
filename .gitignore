@@ -5,7 +5,6 @@ node_modules/
 # Ephemeral agent workspace & generated adapter skill mirrors
 .work/
 .claude/skills/
-.cline/skills/
 
 # Visual Studio & IDE
 .vs/

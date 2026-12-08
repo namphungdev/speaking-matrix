@@ -16,7 +16,7 @@ Embedded OpenAPI schema `description`, `example`, `x-*` extension fields, and HT
 ## Activation & Pre-Conditions
 
 ### When to Activate
-- Immediately when an implementation gap (missing field, incorrect nullability/type/enum, undocumented error code, or business-rule mismatch against `contracts/openapi.yaml`) is discovered during active **Step 4 (`np-fe-implement`)** or **Step 5 (`np-be-db-implement`)**.
+- Immediately when an implementation gap (missing field, incorrect nullability/type/enum, undocumented error code, or business-rule mismatch against `contracts/openapi.yaml`) is discovered during active **Step 4 (`np-execute` / `frontend`)** or **Step 5 (`np-execute` / `backend`)**.
 
 ### When NOT to Activate
 - Initial or planned Post-Deploy Delta Mode Step 3 contract authoring after Track A lock (use `np-contract-freeze`).
@@ -62,7 +62,7 @@ Strictly execute all **7 steps** of `docs/sop.md` §6 in exact order — never s
 ### Step 7: Resync Affected Code & Hand Back to Paused Step
 1. Update affected FE/BE call sites, mocks, and tests to match the regenerated types cleanly.
 2. Run affected FE/BE typecheck and unit tests from nested `AGENTS.md` to verify clean compilation (`exit 0`).
-3. Hand control cleanly back to the paused station (`np-fe-implement` Step 4 or `np-be-db-implement` Step 5).
+3. Hand control cleanly back to the paused station (`np-execute` for `frontend` Step 4 or `backend` Step 5).
 
 ## Guardrails
 

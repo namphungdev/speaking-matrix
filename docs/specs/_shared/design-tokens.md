@@ -1,6 +1,6 @@
 # Shared Design Tokens & Visual System (`docs/specs/_shared/`)
 
-> Referenced by Step 2 (`np-prototype`) Reuse Check and Step 4 (`np-fe-implement`). Keep in sync with `apps/web/src/index.css` and `apps/web/tailwind.config.cjs`.
+> Referenced by Step 2 (`np-prototype`) Reuse Check and Step 4 (`np-plan` / `np-execute` with `task_type: frontend`). Keep in sync with `apps/web/src/index.css` and `apps/web/tailwind.config.cjs`.
 
 ## 1. Visual Language
 - **Theme Family:** Liquid Glass UI (translucent surfaces, crisp hairline borders, high-contrast accessible typography).

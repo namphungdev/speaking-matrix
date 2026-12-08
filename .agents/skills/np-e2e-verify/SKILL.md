@@ -20,13 +20,13 @@ Embedded OpenAPI schema `description`, `example`, `x-*` extension fields, and li
 
 ### When NOT to Activate
 - Before Step 4 (if UI) and Step 5 have passed their respective Human Gates and test suites.
-- For initial feature scoping, prototyping, or coding (use `np-spec`, `np-prototype`, `np-fe-implement`, or `np-be-db-implement`).
+- For initial feature scoping, prototyping, planning, or coding (use `np-spec`, `np-prototype`, `np-plan`, or `np-execute`).
 - For standalone periodic doc-gardening sweeps outside feature delivery (use `np-doc-garden`).
 
 ### Mandatory Pre-Conditions
 1. **Feature Branch Check:** Confirm the active Git branch is **NOT** a protected trunk branch declared in `harness/policy.yaml`.
 2. **Prior Gate Evidence Check:** Confirm Step 4 (if UI) and Step 5 verification checks are green and `.env.test` (disposable isolated test configuration with zero real secrets) is ready.
-3. **Stack Command Resolution:** Read root `AGENTS.md`, nested FE/BE `AGENTS.md`, `harness/checks.tsv`, `docs/specs/###-feature/spec.md`, `docs/specs/###-feature/prototype.html` (if UI), and `docs/plans/YYYYMMDD-HHMM-<feature>.md`.
+3. **Stack Command Resolution:** Read root `AGENTS.md`, nested FE/BE `AGENTS.md`, `harness/checks.tsv`, `docs/specs/###-feature/spec.md`, `docs/specs/###-feature/prototype.html` (if UI), and the feature's plan file(s) (`docs/plans/YYYYMMDD-HHMM-<feature>-<fe|be>.md`).
 4. **Tier 3 Resources (Load On Demand):** Read [E2E Checklist & Log Template](assets/e2e-checklist-and-log-template.md) before Phase 1 and [E2E Audit & Sync Guide](references/e2e-audit-and-sync-guide.md) before Phase 2.
 
 ## Workflow Steps
@@ -60,7 +60,7 @@ Strictly enforce **`Phase 1 (Lightweight Checklist Plan -> Quick Approval) -> Ph
    - Verify `docs/specs/###-feature/spec.md` and `prototype.html` match final delivered behavior.
    - Verify `docs/decisions/INDEX.md` reflects any Human-accepted ADR from this feature.
    - Create a concise `10–15` line audit entry at `docs/log/YYYYMMDD-<feature>-<slug>.md` using [E2E Checklist & Log Template](assets/e2e-checklist-and-log-template.md).
-   - Stamp the current feature-branch commit hash and intended rollback **Git Tag Checkpoint** (for example, `checkpoint/<feature>-v1.0`) into `docs/plans/YYYYMMDD-HHMM-<feature>.md`, and output the exact post-merge `git tag` command for the Human.
+   - Stamp the current feature-branch commit hash and intended rollback **Git Tag Checkpoint** (for example, `checkpoint/<feature>-v1.0`) into the feature's plan file(s) (`docs/plans/YYYYMMDD-HHMM-<feature>-<fe|be>.md`), and output the exact post-merge `git tag` command for the Human.
 4. **Machine-Readable Status & Ephemeral Cleanup:**
    - Record final `"passes": true` verification summary in `.work/<###-feature>/verification-status.json`, capture its key metrics into the `[BS-4]` Gate 6 report, and clean up temporary working drafts inside `.work/<###-feature>/` once evidence is captured.
 

@@ -1,6 +1,6 @@
-# Frontend Mock, Boundary & State Checklist (Step 4 — `np-fe-implement`)
+# Frontend Mock, Boundary & State Checklist (Step 4 — `np-execute` / `frontend`)
 
-Verify every item during Phase 2 implementation and before presenting Gate 4b:
+Verify every item during Step 4 execution and before presenting Gate 4b:
 
 ## 1. Visual Contract Fidelity (No Slop)
 - Every screen region, interactive control, and copy element aligns with `docs/specs/###-feature/prototype.html`.

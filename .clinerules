@@ -1,8 +1,0 @@
-# Cline Thin Adapter (Speaking Matrix)
-
-Read and follow the repository root navigation map at `AGENTS.md` and the nearest nested `AGENTS.md` (`apps/web/AGENTS.md` or `services/api/AGENTS.md`) before making any changes.
-
-- Canonical Agent Skills live in `.agents/skills/np-*/SKILL.md` (mirrored to `.cline/skills/` via `node harness/scripts/sync-adapters.mjs --sync`).
-- Authoritative delivery process: `docs/sop.md`.
-- Authoritative harness & security standard: `AGENT_HARNESS_STANDARD.md`.
-- Hookless Runtime Fallback: When local Layer 2 blocking hooks are unavailable, run `node harness/checks/run-all.mjs --phase pre-commit` before finishing any task and never bypass `.githooks/` or remote CI gates.

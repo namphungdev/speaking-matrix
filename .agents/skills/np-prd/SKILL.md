@@ -19,7 +19,7 @@ metadata:
 
 ### When NOT to Activate
 - Single-feature functional specification or post-deploy feature delta (use `np-spec`).
-- Visual prototyping, API contract authoring, or engineering implementation (use `np-prototype`, `np-contract-freeze`, `np-fe-implement`, or `np-be-db-implement`).
+- Visual prototyping, API contract authoring, or engineering planning/execution (use `np-prototype`, `np-contract-freeze`, `np-plan`, or `np-execute`).
 - Documentation drift audits or broken-link cleanup (use `np-doc-garden`).
 
 ### Mandatory Pre-Conditions

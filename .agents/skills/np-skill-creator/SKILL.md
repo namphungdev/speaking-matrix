@@ -18,7 +18,7 @@ metadata:
 - Refactoring or updating an existing `SKILL.md` or its 1-level `assets/` / `references/` files to comply with `AGENT_HARNESS_STANDARD.md` §3.
 
 ### When NOT to Activate
-- Feature delivery stations (use `np-prd`, `np-spec`, `np-prototype`, `np-contract-freeze`, `np-fe-implement`, `np-be-db-implement`, or `np-e2e-verify`).
+- Feature delivery stations (use `np-prd`, `np-spec`, `np-prototype`, `np-contract-freeze`, `np-plan`, `np-execute`, or `np-e2e-verify`).
 - Periodic repository documentation audits (use `np-doc-garden`).
 - Writing deterministic enforcement checks (those belong exclusively in `harness/checks/`, never inside `.agents/skills/*/scripts/`).
 
@@ -51,7 +51,7 @@ After explicit Human approval:
 
 ### Step 4: Deterministic Validation & Multi-Tool Adapter Sync
 1. Run `node harness/checks/skills-validate.mjs` and `node harness/checks/context-budget.mjs` (both MUST exit `0`).
-2. Run `node harness/scripts/sync-adapters.mjs --sync` to mirror canonical `.agents/skills/np-*` into Claude Code (`.claude/skills/`) and Cline (`.cline/skills/`).
+2. Run `node harness/scripts/sync-adapters.mjs --sync` to mirror canonical `.agents/skills/np-*` into Claude Code (`.claude/skills/`).
 3. Re-run `node harness/checks/skills-validate.mjs` to confirm zero packaging errors and zero adapter drift (`exit 0`).
 
 ## Guardrails

@@ -1,4 +1,4 @@
-# Backend Security, Clean Architecture & Runtime Serialization Checklist (Step 5 — `np-be-db-implement`)
+# Backend Security, Clean Architecture & Runtime Serialization Checklist (Step 5 — `np-execute` / `backend`)
 
 Verify every control below before presenting Gate 5b:
 

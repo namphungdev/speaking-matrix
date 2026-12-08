@@ -20,7 +20,7 @@ metadata:
 ### When NOT to Activate
 - Backend-only / non-UI features (skip Step 2 and proceed from Step 1 to `np-contract-freeze`).
 - Before `docs/specs/###-feature/spec.md` has been explicitly locked by the Human at Gate 1.
-- Production frontend implementation (use `np-fe-implement`) or Human-exempted pure CSS bug-fixes (use `np-fast-track`).
+- Production frontend planning or implementation (use `np-plan` followed by `np-execute`) or Human-exempted pure CSS bug-fixes (use `np-fast-track`).
 
 ### Mandatory Pre-Conditions
 1. **Non-Trunk Branch Verification:** Confirm the active Git branch is **NOT** a protected trunk branch declared in `harness/policy.yaml`.

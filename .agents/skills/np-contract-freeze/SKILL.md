@@ -23,7 +23,7 @@ Embedded OpenAPI schema `description`, `example`, `x-*` extension fields, and ex
 ### When NOT to Activate
 - Mid-flight contract mismatch discovered during active Step 4 (FE) or Step 5 (BE) implementation (halt immediately and use `np-contract-change`).
 - Before `spec.md` (and `prototype.html` for UI features) is locked by the Human.
-- Implementation of FE components, BE handlers, or database migrations (use `np-fe-implement` or `np-be-db-implement`).
+- Implementation of FE components, BE handlers, or database migrations (use `np-plan` followed by `np-execute`).
 
 ### Mandatory Pre-Conditions
 1. **Feature Branch Check:** Confirm the active Git branch is a dedicated feature branch and **NOT** a protected trunk branch declared in `harness/policy.yaml` before modifying `contracts/openapi.yaml` or generating code.
@@ -43,7 +43,7 @@ Follow the `Draft -> Review -> Feedback -> Freeze` loop (no implementation task 
 3. Follow the `$ref` allowlist strictly (internal `#/components/...` or local relative files inside `contracts/` only; zero remote URLs, absolute paths, or `..` traversal).
 
 ### Step 2: Database Schema Design (`.work/<###-feature>/db-design.md`)
-1. Derive the standardized ephemeral workspace folder name `<###-feature>` directly from `docs/specs/###-feature/` so Step 5 (`np-be-db-implement`) can locate it deterministically.
+1. Derive the standardized ephemeral workspace folder name `<###-feature>` directly from `docs/specs/###-feature/` so Step 5 (`np-plan` / `np-execute` with `task_type: backend`) can locate it deterministically.
 2. Author `.work/<###-feature>/db-design.md` using [DB Design Template](assets/db-design-template.md), detailing:
    - New or modified tables, columns, exact types/lengths/precisions, primary/foreign keys, unique constraints, and query indexes.
    - Backfill and default value rules for existing production rows (additive changes).
@@ -85,4 +85,4 @@ Stop and request explicit Human approval to mark `contracts/openapi.yaml` and `.
 - **Zero Duplicate DTO Proof:** Confirmation of deleted/absent hand-written API DTOs.
 - **Verification Commands & Exit Codes:** Schema linter, `openapi-ref-allowlist`, and codegen commands (`exit 0`).
 - **Change Summary:** Output of `git diff --stat`.
-- **Next Station Recommendation:** Invoke `np-fe-implement` (Step 4) for UI features, or `np-be-db-implement` (Step 5) directly for Backend-Only features.
+- **Next Station Recommendation:** Invoke `np-plan` (followed by `np-execute`) with `task_type: frontend` (Step 4) for UI features, or `task_type: backend` (Step 5) directly for Backend-Only features.

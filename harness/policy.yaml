@@ -28,7 +28,6 @@ protected_paths:
   codeowners_gated:
     - AGENTS.md
     - CLAUDE.md
-    - .clinerules
     - docs/decisions/INDEX.md
     - docs/decisions/0000-template.md
     - docs/specs/**

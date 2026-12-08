@@ -14,9 +14,9 @@ Tài liệu này hướng dẫn cách vận hành quy trình **Contract-First So
    - Luôn tạo nhánh riêng trước khi gọi skill: `docs/*` (PRD/tài liệu), `design/*` (Spec/Prototype), `feat/*` (Feature Track B), `fix/*` (Bug-fix Fast-Track).
 3. **Phân tách rõ giữa Plan và Execute (Thực thi):**
    - **Các bước Discovery / Design / Contract / ADR** (`np-prd`, `np-spec`, `np-prototype`, `np-contract-freeze`, `np-adr`): **KHÔNG cần tạo file `Plan Tasks`**. Thay vào đó, skill chạy cơ chế **`Structured Clarification (Before Drafting)`** (hỏi 2–4 câu trắc nghiệm có gợi ý `(Recommended)` nếu yêu cầu còn mơ hồ) -> **`Draft -> Review -> Feedback -> Lock/Freeze`**.
-   - **Các bước Coding thực thi** (`np-fe-implement`, `np-be-db-implement`): **Không tách thành 2 skill khác nhau**, mà chính skill đó ép buộc chạy 2 Phase có **Hard Stop**:
-     - **Phase 1 (Plan Tasks — Hard Stop):** Lập kế hoạch chi tiết vào `docs/plans/YYYYMMDD-HHMM-<feature>.md` và **dừng hẳn** chờ Human duyệt.
-     - **Phase 2 & 3 (Execute & Verify):** Sau khi Human approve Plan, Agent mới được viết code, chạy test và xuất bằng chứng `[BS-4]`.
+   - **Các bước Coding thực thi (Step 4 FE & Step 5 BE+DB):** Được tách cứng thành **2 skill độc lập** theo trạng thái YAML frontmatter (`status: draft -> approved -> completed`) để đạt 0% hiểu lầm khi chuyển phiên chat:
+     - **`np-plan` (Chỉ lập Plan — Hard Stop):** Lập bản vẽ kỹ thuật chi tiết vào `docs/plans/YYYYMMDD-HHMM-<feature>-<fe|be>.md` (`task_type: frontend | backend`, PlantUML, Unit Contracts, Duplication Check, File Budget) rồi **dừng hẳn** chờ Human duyệt (`status: approved`). **Cấm sửa production code.**
+     - **`np-execute` (Chỉ thực thi Plan đã duyệt):** Mở session mới, đọc file plan có `status: approved`, tự nạp bộ guardrails của `frontend` hoặc `backend`, thực thi tuần tự từng Task ID, chạy Independent Verification + Granularity Gate + Adversarial Self-Audit và xuất bằng chứng `[BS-4]`.
    - **Bước Integration & E2E** (`np-e2e-verify`): Dùng **Lightweight Checklist Plan -> Quick Approval -> Execute, Audit & Sync**.
 
 ---
@@ -43,12 +43,12 @@ Tài liệu này hướng dẫn cách vận hành quy trình **Contract-First So
 │  Step 3: np-contract-freeze ──► contracts/openapi.yaml + db-design.md +      │
 │             │                   Generated Types & Mocks        [Gate 3]      │
 │             ▼                                                                │
-│  Step 4: np-fe-implement    ──► Phase 1: Plan Tasks (Hard Stop Gate 4a)      │
-│             │                   Phase 2: Code FE + Mock Tests  [Gate 4b]     │
+│  Step 4: np-plan (frontend) ──► docs/plans/...-<feature>-fe.md  [Gate 4a]    │
+│          np-execute         ──► Code FE + Mock Tests + Audit    [Gate 4b]    │
 │             │                        ▲                                       │
 │             ▼                        │ (Nếu phát hiện lệch API Contract:     │
-│  Step 5: np-be-db-implement ──► Phase 1: Plan Tasks (Hard Stop Gate 5a)      │
-│             │                   Phase 2: BE + Test-DB Migration [Gate 5b]    │
+│  Step 5: np-plan (backend)  ──► docs/plans/...-<feature>-be.md  [Gate 5a]    │
+│          np-execute         ──► BE + Test-DB Migration + Audit  [Gate 5b]    │
 │             │                        │  dừng ngay & gọi np-contract-change)  │
 │             ▼                        ▼                                       │
 │  Step 6: np-e2e-verify      ──► Phase 1: Checklist Plan (Gate 6a)            │
@@ -67,16 +67,16 @@ Tài liệu này hướng dẫn cách vận hành quy trình **Contract-First So
 | **Track A — Step 1: Feature Spec** | `np-spec` | Clarify -> `Draft -> Review -> Lock` *(không cần Plan Tasks)* | `docs/specs/###-feature/spec.md` | **Gate 1: Scope Lock** |
 | **Track A — Step 2: Static HTML Prototype** | `np-prototype` | Reuse Check -> Clarify -> `Draft -> Review -> Lock` *(không cần Plan Tasks)* | `docs/specs/###-feature/prototype.html` | **Gate 2: Visual Approval** |
 | **Track B — Step 3: API Contract & DB Freeze** | `np-contract-freeze` | `Draft -> Review -> Validate & Codegen -> Freeze` *(không cần Plan Tasks)* | `contracts/openapi.yaml`, `.work/<###-feature>/db-design.md`, Generated FE Types/Mocks | **Gate 3: Contract & DB Freeze** |
-| **Track B — Step 4: Frontend + Mock Data** | `np-fe-implement` | **Plan:** Phase 1 trong `np-fe-implement` (Hard Stop)<br>**Thực thi:** Phase 2–3 trong `np-fe-implement` | `docs/plans/YYYYMMDD-HHMM-<feature>.md`, React UI, Component Tests | **Gate 4a** (Plan)<br>**Gate 4b** (FE Evidence) |
-| **Track B — Step 5: Backend + DB Migration** | `np-be-db-implement` | **Plan:** Phase 1 trong `np-be-db-implement` (Hard Stop)<br>**Thực thi:** Phase 2–3 trong `np-be-db-implement` | Append `docs/plans/...`, Migrations (Test DB), BE Layers, Runtime Serialization Tests | **Gate 5a** (Plan)<br>**Gate 5b** (BE Evidence) |
+| **Track B — Step 4: Frontend + Mock Data** | `np-plan` (`frontend`) -> `np-execute` | **Plan:** `np-plan` xuất `docs/plans/...-fe.md` (`status: draft -> approved`)<br>**Thực thi:** mở session mới gọi `np-execute` | `docs/plans/YYYYMMDD-HHMM-<feature>-fe.md`, React UI, Component Tests, Self-Audit | **Gate 4a** (Plan)<br>**Gate 4b** (FE Evidence) |
+| **Track B — Step 5: Backend + DB Migration** | `np-plan` (`backend`) -> `np-execute` | **Plan:** `np-plan` xuất `docs/plans/...-be.md` (`status: draft -> approved`)<br>**Thực thi:** mở session mới gọi `np-execute` | `docs/plans/YYYYMMDD-HHMM-<feature>-be.md`, Migrations (Test DB), BE Layers, Runtime Serialization Tests | **Gate 5a** (Plan)<br>**Gate 5b** (BE Evidence) |
 | **Track B — Step 6: Live Integration & E2E** | `np-e2e-verify` | **Plan:** Phase 1 Lightweight Checklist<br>**Thực thi:** Phase 2–3 Live E2E, Audit & Sync | E2E Proof + Screenshots, Full Harness Pass, `docs/log/...`, Checkpoint Tag | **Gate 6a** (Checklist)<br>**Gate 6b** (Final Merge) |
 | **Phát hiện lệch Contract giữa Step 4/5** | `np-contract-change` | 7-Step Protocol (Hard Pause -> Proposal -> Approve -> Update -> Regen -> Validate -> Resync) | `.work/<###-feature>/contract-change-proposal.md`, updated `openapi.yaml` | **Step 3: Contract Change Approval** |
 | **Breaking Change / Xung đột ADR / Quyết định kiến trúc** | `np-adr` | Clarify -> Conflict Check -> Draft ADR (`status: draft`) -> Index & Proposed Harness Snippet | `docs/decisions/NNNN-<slug>.md`, `docs/decisions/INDEX.md` | **ADR Acceptance Gate** |
 | **Bug-fix cô lập / Pure UI tweak / Refactor nội bộ** | `np-fast-track` | **Chỉ chạy khi Human cấp quyền `[BS-2]`** -> Diagnose -> Fix + Regression Test -> Verify & Log | Scoped fix, Regression test, `docs/log/YYYYMMDD-<feature>-<slug>.md` | **`[BS-2]` Pre-Check & `[BS-4]` Merge Gate** |
 | **Audit định kỳ tài liệu / link gãy / budget** | `np-doc-garden` | 0-token Checks -> Audit Report (Bucket A/B) -> Human Approve -> Doc-only Cleanup | Audit Report + Scoped doc cleanup | **Housekeeping Review Gate** |
-| **Tạo mới hoặc cập nhật Agent Skill** | `np-skill-creator` | Clarify -> **Propose Blueprint (Hard Stop)** -> Author/Edit -> Validate & Sync Adapters | `.agents/skills/np-*/` + synced `.claude/skills/`, `.cline/skills/` | **Blueprint Approval & Validation Sign-Off** |
+| **Tạo mới hoặc cập nhật Agent Skill** | `np-skill-creator` | Clarify -> **Propose Blueprint (Hard Stop)** -> Author/Edit -> Validate & Sync Adapters | `.agents/skills/np-*/` + synced `.claude/skills/` | **Blueprint Approval & Validation Sign-Off** |
 
-> **Lưu ý cho Feature Backend-Only / Non-UI:** Bỏ qua hoàn toàn **Step 2 (`np-prototype`)** và **Step 4 (`np-fe-implement`)**. Luồng thực thi sẽ là: `np-spec` -> `np-contract-freeze` -> `np-be-db-implement` -> `np-e2e-verify` (chạy HTTP E2E thay vì Browser E2E).
+> **Lưu ý cho Feature Backend-Only / Non-UI:** Bỏ qua hoàn toàn **Step 2 (`np-prototype`)** và **Step 4 (`frontend`)**. Luồng thực thi sẽ là: `np-spec` -> `np-contract-freeze` -> `np-plan` (`backend`) -> `np-execute` -> `np-e2e-verify` (chạy HTTP E2E thay vì Browser E2E).
 
 ---
 
@@ -139,37 +139,36 @@ Tài liệu này hướng dẫn cách vận hành quy trình **Contract-First So
 
 ---
 
-### Track B — Step 4: Frontend Implementation với Mock Data (`np-fe-implement`)
+### Track B — Step 4: Frontend Implementation với Mock Data (`np-plan` -> `np-execute`)
 - **Khi nào dùng:** Sau khi **Gate 3** đã freeze contract và sinh FE types/mocks (bỏ qua nếu Backend-Only).
-- **Cơ chế Plan & Thực thi (2 Phase trong cùng 1 skill):**
-  - **Phase 1 — Plan Tasks (HARD STOP — Gate 4a):**
-    - Skill tạo file kế hoạch append-only tại `docs/plans/YYYYMMDD-HHMM-<feature>.md` (liệt kê file cần tạo/sửa, component tái sử dụng, generated types/mocks, routing, validation, component test cases).
-    - **Dừng cứng** chờ Human duyệt Plan. Chưa sửa bất kỳ file source FE nào.
-  - **Phase 2 & 3 — Execute & Verify (Gate 4b):**
-    - Sau khi Human approve Plan, chuyển đổi `prototype.html` thành production React components đúng kiến trúc trong [apps/web/AGENTS.md](apps/web/AGENTS.md) (không copy-paste raw HTML/inline style).
-    - Import trực tiếp Generated Types & Mock Fixtures (cấm tự viết tay DTO trùng lặp).
+- **Cơ chế Plan & Thực thi (2 skill tách biệt — khuyến nghị mở session mới cho `np-execute`):**
+  - **1. Lập Plan (`np-plan`, `task_type: frontend` — Hard Stop Gate 4a, khuyến nghị model Neon):**
+    - Xuất file append-only `docs/plans/YYYYMMDD-HHMM-<feature>-fe.md` (`status: draft`) gồm PlantUML diagram, Unit Contracts (`FE-1..FE-n`), Duplication Check, Performance Notes, và File Budget.
+    - **Dừng cứng** chờ Human phản biện (tối đa 3 vòng revision) và duyệt (`status: approved`). **Cấm sửa bất kỳ file source FE nào.**
+  - **2. Thực thi (`np-execute` — Gate 4b, khuyến nghị model Hydrogen):**
+    - Mở session mới, truyền đường dẫn file plan đã `status: approved`. Skill kiểm tra Working-Tree Guard, khóa phạm vi ghi vào `apps/web/`, nạp Tier 3 rules của FE và thi công tuần tự từng `FE-1..FE-n` (tick `[x]`).
+    - Chuyển đổi `prototype.html` thành production React components theo [apps/web/AGENTS.md](apps/web/AGENTS.md), import trực tiếp Generated Types & MSW Mock Fixtures (cấm raw copy HTML và cấm hand-write DTO).
     - Nếu phát hiện thiếu field/lệch schema -> **HARD PAUSE** và gọi `np-contract-change`.
-    - Viết component/unit tests, chạy `yarn check-types`, `yarn lint`, `yarn test --run`, `yarn build` và các check trong `harness/checks.tsv`.
-    - Ghi trạng thái vào `.work/<###-feature>/verification-status.json` (`"passes": true`) và nộp bằng chứng `[BS-4]`.
+    - Chạy Independent Verification (`yarn check-types`, `yarn lint`, `yarn test --run`, `yarn build`, `node harness/checks/run-all.mjs`), Granularity Gate, Adversarial Self-Audit, ghi `.work/<###-feature>/verification-status.json`, chuyển `status: completed` và nộp bằng chứng `[BS-4]`.
 - **Ví dụ lệnh gọi:**
-  > *"Dùng skill `np-fe-implement` cho `001-auth`. Lập Phase 1 Plan trước và dừng lại chờ tôi duyệt."*
+  > *Bước Plan:* *"Dùng skill `np-plan` lập plan `frontend` (Step 4) cho `001-auth`."*
+  > *Bước Execute (session mới):* *"Dùng skill `np-execute` thực thi plan đã duyệt tại `docs/plans/YYYYMMDD-HHMM-001-auth-fe.md`."*
 
 ---
 
-### Track B — Step 5: Backend & DB Migration (`np-be-db-implement`)
+### Track B — Step 5: Backend & DB Migration (`np-plan` -> `np-execute`)
 - **Khi nào dùng:** Sau khi **Gate 4b** đã duyệt (hoặc ngay sau **Gate 3** nếu Backend-Only).
-- **Cơ chế Plan & Thực thi (2 Phase trong cùng 1 skill):**
-  - **Phase 1 — Plan Tasks (HARD STOP — Gate 5a):**
-    - Append mục **Step 5 — Backend & Database** vào `docs/plans/YYYYMMDD-HHMM-<feature>.md` (lưu tóm tắt `db-design.md` vào plan để không mất dấu sau khi dọn `.work/`).
-    - **Dừng cứng** chờ Human duyệt Plan.
-  - **Phase 2 & 3 — Execute & Verify (Gate 5b):**
-    - Tạo EF Core entities, configurations, migration scripts và **CHỈ chạy migration trên isolated local Testing DB** (tuyệt đối không đụng DB dev/staging/prod).
-    - Cài đặt Clean Architecture layers theo [services/api/AGENTS.md](services/api/AGENTS.md), giữ Domain/Application tách biệt khỏi generated API DTO, không để Swagger ghi đè `contracts/openapi.yaml`.
-    - Cài đặt AuthN/AuthZ, chống IDOR, input validation, structured logging (không log secrets/PII).
-    - Viết Unit Tests, Integration Tests (trên Testing DB) và **Runtime Contract Serialization Tests** chứng minh HTTP JSON trả ra khớp 100% `contracts/openapi.yaml`.
-    - Chạy `dotnet build`, `dotnet test`, `harness/checks.tsv` (`arch-boundaries`, `no-inline-disables`, `tests-not-weakened`, `secrets-and-paths`, `openapi-ref-allowlist`) và cập nhật `.work/<###-feature>/verification-status.json`.
+- **Cơ chế Plan & Thực thi (2 skill tách biệt):**
+  - **1. Lập Plan (`np-plan`, `task_type: backend` — Hard Stop Gate 5a, khuyến nghị model Neon / Carbon cho transaction phức tạp):**
+    - Xuất file append-only `docs/plans/YYYYMMDD-HHMM-<feature>-be.md` (`status: draft`), lưu vĩnh viễn tóm tắt `.work/<###-feature>/db-design.md`, PlantUML diagram, Unit Contracts (`BE-1..BE-n`), Duplication Check, Performance/Concurrency Notes, và File Budget.
+    - **Dừng cứng** chờ Human duyệt (`status: approved`).
+  - **2. Thực thi (`np-execute` — Gate 5b, khuyến nghị model Hydrogen):**
+    - Khóa phạm vi ghi vào `services/api/`, tạo EF Core entities, migration scripts và **CHỈ chạy migration trên isolated local SQLite Testing DB (`.env.test`)** (tuyệt đối không đụng DB dev/staging/prod).
+    - Cài đặt 6-layer Clean Architecture theo [services/api/AGENTS.md](services/api/AGENTS.md), giữ Domain/Application tách biệt khỏi API DTO, không để Swagger ghi đè `contracts/openapi.yaml`, cài đặt AuthN/AuthZ, chống IDOR, structured logging, và **Runtime Contract Serialization Tests**.
+    - Chạy `dotnet build`, `dotnet test`, `node harness/checks/run-all.mjs`, Granularity Gate, Adversarial Self-Audit, cập nhật `.work/<###-feature>/verification-status.json` và chuyển `status: completed`.
 - **Ví dụ lệnh gọi:**
-  > *"Dùng skill `np-be-db-implement` cho `001-auth`. Lập Phase 1 Plan trước và dừng lại chờ tôi duyệt."*
+  > *Bước Plan:* *"Dùng skill `np-plan` lập plan `backend` (Step 5) cho `001-auth`."*
+  > *Bước Execute (session mới):* *"Dùng skill `np-execute` thực thi plan đã duyệt tại `docs/plans/YYYYMMDD-HHMM-001-auth-be.md`."*
 
 ---
 
@@ -212,8 +211,8 @@ Agent **tuyệt đối không** được tự chế field, ép kiểu `any`, hay
 | Tình huống Post-Deploy | Luồng bắt buộc | Skill sử dụng |
 | :--- | :--- | :--- |
 | **Case 1: Pure UI Change** *(đổi CSS/copy/ẩn field hiển thị, KHÔNG ảnh hưởng BE/DB/AuthZ)* hoặc **Bug-fix cô lập / Refactor nội bộ** | **Fast-Track** *(Bắt buộc Human cấp quyền `[BS-2]` rõ ràng)* | `np-fast-track` (Diagnose -> Fix + Regression Test -> Verify + ghi `docs/log/`) |
-| **Case 2: Breaking / Xóa field ảnh hưởng BE & DB** | Quick Delta Step 1–2 -> Strict Step 3–6 (**Two-Step Migration**: Wave 1 chuyển `NULLABLE`, Wave 2 PR sau mới `DROP COLUMN`) | `np-spec` (Delta) -> `np-prototype` (Delta) -> `np-adr` (nếu Breaking) -> `np-contract-freeze` -> `np-fe-implement` -> `np-be-db-implement` -> `np-e2e-verify` |
-| **Case 3: Thêm mới tính năng/field ảnh hưởng FE, BE & DB** | Full 6 Steps ở **Delta Mode** (sửa in-place trong folder `docs/specs/###-feature/` cũ, tăng `version`) | `np-spec` -> `np-prototype` -> `np-contract-freeze` -> `np-fe-implement` -> `np-be-db-implement` -> `np-e2e-verify` |
+| **Case 2: Breaking / Xóa field ảnh hưởng BE & DB** | Quick Delta Step 1–2 -> Strict Step 3–6 (**Two-Step Migration**: Wave 1 chuyển `NULLABLE`, Wave 2 PR sau mới `DROP COLUMN`) | `np-spec` (Delta) -> `np-prototype` (Delta) -> `np-adr` (nếu Breaking) -> `np-contract-freeze` -> `np-plan`/`np-execute` (`frontend`, rồi `backend`) -> `np-e2e-verify` |
+| **Case 3: Thêm mới tính năng/field ảnh hưởng FE, BE & DB** | Full 6 Steps ở **Delta Mode** (sửa in-place trong folder `docs/specs/###-feature/` cũ, tăng `version`) | `np-spec` -> `np-prototype` -> `np-contract-freeze` -> `np-plan`/`np-execute` (`frontend`, rồi `backend`) -> `np-e2e-verify` |
 
 > **Cảnh báo bảo mật:** Nếu ẩn một field trên UI vì lý do **privacy hoặc phân quyền AuthZ**, tuyệt đối KHÔNG dùng Case 1 Fast-Track — bắt buộc cắt field từ Backend API boundary (chuyển sang **Case 2**).
 
@@ -223,7 +222,7 @@ Agent **tuyệt đối không** được tự chế field, ép kiểu `any`, hay
 
 ### E. Tạo mới hoặc chỉnh sửa Agent Skill -> `np-skill-creator`
 - Luôn chỉnh sửa nguồn chuẩn tại `.agents/skills/np-*/`.
-- Sau khi sửa bắt buộc chạy `node harness/scripts/sync-adapters.mjs --sync` để đồng bộ sang `.claude/skills/` và `.cline/skills/`, sau đó chạy `node harness/checks/skills-validate.mjs` và `node harness/checks/context-budget.mjs`.
+- Sau khi sửa bắt buộc chạy `node harness/scripts/sync-adapters.mjs --sync` để đồng bộ sang `.claude/skills/`, sau đó chạy `node harness/checks/skills-validate.mjs` và `node harness/checks/context-budget.mjs`.
 
 ---
 

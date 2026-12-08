@@ -4,7 +4,6 @@
 /AGENT_HARNESS_STANDARD.md @namphungdev
 /AGENTS.md @namphungdev
 /CLAUDE.md @namphungdev
-/.clinerules @namphungdev
 /CODEOWNERS @namphungdev
 /harness/ @namphungdev
 /.githooks/ @namphungdev
