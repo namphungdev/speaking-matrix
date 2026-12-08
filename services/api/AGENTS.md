@@ -1,42 +1,27 @@
-# Backend API Agent Instructions (`services/api`)
+# Backend API Local Guide (`services/api/SpeakingMatrix`)
 
-## 1. Scope & Solution Structure
-- Project: Speaking Matrix Backend API — .NET 10 ASP.NET Core Web API.
-- Solution: `services/api/SpeakingMatrix/SpeakingMatrix.slnx`.
-- Projects:
-  - `SpeakingMatrix.Api` (`Microsoft.NET.Sdk.Web`) — entry point `Program.cs`, controllers, Swagger/OpenAPI, `appsettings.json`, `appsettings.Development.json`, `launchSettings.json`.
-  - `SpeakingMatrix.Domain` (`Microsoft.NET.Sdk`) — domain layer.
-  - `SpeakingMatrix.Application` (`Microsoft.NET.Sdk`) — application layer.
-  - `SpeakingMatrix.Infrastructure` (`Microsoft.NET.Sdk`) — infrastructure layer.
+## 1. Solution & 6-Layer Clean Architecture (`SpeakingMatrix.sln`, `.NET 10`)
+- `src/SpeakingMatrix.Shared` — Shared constants (`UtilConstant`). Zero project references.
+- `src/SpeakingMatrix.Domain` — `Entities/` (`AggregateRoot<T>`), `Common/` (`Result`), `Exceptions/` (`DomainException`, `InvalidUserInputException`, `TokenInvalidException`), `Interfaces/{Repository,Services,Facade}`, `Services/`, `Facades/`, `Auth/interfaces/IJwtTokenGenerator.cs`. May ONLY reference `Shared` (no EF Core, no AspNetCore).
+- `src/SpeakingMatrix.Application` — MediatR (`12.5.0`) + FluentValidation (`12.0.0`): `Commands/<Feature>/`, `Queries/<Feature>/`, `Handlers/<Feature>/`, `Validators/<Feature>/`, `Behaviors/ValidationBehavior.cs`, `DTOs/{Request,Response}/`, `Helpers/ResponseHelper.cs`, `Settings/Jwt.cs`. Must not reference `Infra`, `PersistenceFactory`, `Api`, or `Microsoft.AspNetCore.Mvc`.
+- `src/SpeakingMatrix.Infra` — EF Core 10 (`ApplicationDbContext`, `Migrations/`, `Entities/*Entity.cs`), AutoMapper `14.0.0` (`Mapping/EntityMappingProfile.cs`), `Repositories/`, `Auth/JwtTokenGenerator.cs`, `Logging/Serilog*.cs`, `Extensions/InfraServiceRegistration.cs`. Must not reference `Api`.
+- `src/SpeakingMatrix.PersistenceFactory` — `Factory/DatabaseFactory.cs` (`DatabaseProvider`: `MSSQL`, `PostgreSQL`, `SQLite`) + EF Core HealthChecks. Must not reference `Api`.
+- `src/SpeakingMatrix.Api` — `Program.cs`, `Controllers/{BaseApiController,AuthController,UsersController}.cs`, `Middlewares/{ExceptionHandlingMiddleware,MetaFillingMiddleware}.cs`, Swagger (`Swashbuckle.AspNetCore` `10.1.0`), RateLimiter (`PerIpPolicy`), `/health`.
+- `tests/SpeakingMatrix.Application.Tests` — xUnit (`2.9.2`) + Moq (`4.20.72`) + Coverlet (`6.0.2`).
 
-## 2. Verified Technology & Commands
-- Target framework: `net10.0`; `ImplicitUsings: enable`; `Nullable: enable`.
-- Stack: ASP.NET Core Web API, Swashbuckle.AspNetCore 10.3.1, Microsoft.AspNetCore.OpenApi 10.0.13.
-- Commands (run in `services/api/SpeakingMatrix`): `dotnet build`, `dotnet run` (or `dotnet run --project SpeakingMatrix.Api`).
+## 2. Contract-First & Coding Conventions
+- **Canonical Contract:** API boundaries MUST match [contracts/openapi.yaml](../../contracts/openapi.yaml). Keep internal `Domain` and `Application` models decoupled from API boundary DTOs, with explicit mapping at the API layer.
+- **No Reverse Overwrite:** Code-first `AddOpenApi()` / `Swashbuckle` in `Program.cs` is strictly read-only runtime docs and MUST NEVER overwrite `contracts/openapi.yaml`.
+- **CQRS & Envelope:** Controllers inherit `BaseApiController` (`[Authorize]`, `[ApiController]`, `InjectMetaIfMissing<T>`), use `[ApiVersion("1.0")]`, dispatch via `IMediator`, and return `ResponseHelper.Success(data)` / `ResponseHelper.Fail<T>(...)` (`BaseResponse<T>` in `camelCase`).
+- **Validation & Security:** `ValidationBehavior<TRequest, TResponse>` runs FluentValidation -> `DomainException(..., 400, errors)`. Enforce AuthN/AuthZ and resource ownership checks (anti-IDOR) on every endpoint; `[AllowAnonymous]` only on `AuthController.Register` and `AuthController.Login`. Never log secrets or PII.
+- **Free Package Pinning:** Keep `MediatR` (`12.5.0`) and `AutoMapper` (`14.0.0`) pinned to free versions. Zero `#pragma warning disable` (`[BS-1]`).
 
-## 3. Application Configuration (`Program.cs`)
-- `WebApplication.CreateBuilder(args)`; `AddControllers()`; `AddOpenApi()`; `AddEndpointsApiExplorer()`.
-- `AddSwaggerGen()` with SwaggerDoc "v1" ("SpeakingMatrix API v1").
-- Dev-only: `MapOpenApi()`, `UseSwagger()`, `UseSwaggerUI()` at `/swagger/v1/swagger.json`.
-- Middleware: `UseHttpsRedirection()`, `UseAuthorization()`, `MapControllers()`, `app.Run()`.
+## 3. Isolated Local Testing Database Profile (Step 5 & Step 6)
+- **Default Testing Provider (SQLite via `.env.test`):** Use `ASPNETCORE_ENVIRONMENT=Testing` with `Database__Provider=SQLite` and disposable `ConnectionStrings__Default=Data Source=.work/test-speaking-matrix.db` (zero real secrets) so Step 5 integration/serialization tests and Step 6 E2E runs execute `await dbContext.Database.MigrateAsync();` cleanly against a local disposable DB.
+- **Optional SQL Server Fidelity Mode:** For SQL Server-specific migration verification, boot the local disposable container via `docker compose -f docker-compose.mssql.yml up -d` with dummy local test credentials in `.env.test`.
+- **Remote Database Prohibition (Enforced by Layer 2 Hook):** NEVER run `dotnet ef database update` against remote/Development/Production databases (e.g., MonsterASP), and NEVER run `dotnet ef database drop`. Always hand off remote migration apply commands to the Human.
 
-## 4. Architecture & Dependency Boundaries
-- Layered separation: Api (controllers, middleware, Swagger), Domain, Application, Infrastructure.
-- Frontend (`apps/web`) and backend are independent apps. Never cross-import files directly between them without a shared package.
-- API contract with frontend is not yet defined; do not invent endpoints or data contracts.
-
-## 5. Persistence & Data Storage
-- Backend sử dụng SQL Server và Entity Framework Core Code First với Migrations.
-- Khi thực hiện công việc liên quan đến persistence, tuân thủ `services/api/docs/architecture/persistence.md`.
-- Không tự ý đổi database provider hoặc áp dụng migration lên production.
-
-## 6. Security & Data Boundaries
-- Do not commit secrets, API keys, or environment variables.
-- `UseHttpsRedirection()` and `UseAuthorization()` are configured; actual auth policy/implementation is not yet defined.
-
-## 7. Architecture Document Review
-- Trước khi lập plan hoặc sửa code backend, AI phải đọc tài liệu kiến trúc liên quan trong `services/api/docs/architecture/` (ví dụ `persistence.md`) để nắm các quy tắc và quyết định đã chốt.
-
-## 8. Verification Expectations
-- `dotnet build` inside `services/api/SpeakingMatrix` must pass with 0 errors before reporting completion.
-- Do not claim verification unless the command was actually run successfully.
+## 4. Commands (run inside `services/api/SpeakingMatrix`)
+- **Build & Test:** `dotnet build SpeakingMatrix.sln --nologo -v q` | `dotnet test SpeakingMatrix.sln --no-build --nologo -v q`
+- **Add Migration (AI permitted):** `dotnet ef migrations add <Name> --project src/SpeakingMatrix.Infra --startup-project src/SpeakingMatrix.Api`
+- **Apply Migration to Isolated Local Testing DB ONLY:** Set `ASPNETCORE_ENVIRONMENT=Testing` + local SQLite/Docker connection string before running tests or local server startup (`MigrateAsync()`).

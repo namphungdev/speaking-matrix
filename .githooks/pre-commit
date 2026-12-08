@@ -1,0 +1,3 @@
+#!/usr/bin/env sh
+set -eu
+node harness/checks/run-all.mjs --phase pre-commit

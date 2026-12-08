@@ -1,0 +1,11 @@
+*.sh text eol=lf
+*.mjs text eol=lf
+.githooks/* text eol=lf
+harness/** text eol=lf
+contracts/** text eol=lf
+apps/web/** text eol=lf
+apps/web/**/*.png binary
+apps/web/**/*.jpg binary
+apps/web/**/*.svg text eol=lf
+apps/web/**/*.ico binary
+apps/web/**/*.woff* binary

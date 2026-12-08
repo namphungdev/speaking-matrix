@@ -1,0 +1,33 @@
+<!-- Reusable Interactive State Switcher Bar for docs/specs/###-feature/prototype.html -->
+<aside id="np-state-switcher" aria-label="Prototype State Switcher" style="position:fixed;bottom:16px;right:16px;z-index:9999;display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;border-radius:12px;background:rgba(15,23,42,0.92);color:#f8fafc;border:1px solid rgba(148,163,184,0.35);font-family:system-ui,sans-serif;font-size:12px;box-shadow:0 10px 30px rgba(0,0,0,0.35);">
+  <span style="opacity:0.75;align-self:center;margin-right:4px;">State:</span>
+  <button type="button" data-state-btn="populated" onclick="window.setProtoState('populated')">Populated</button>
+  <button type="button" data-state-btn="empty" onclick="window.setProtoState('empty')">Empty</button>
+  <button type="button" data-state-btn="loading" onclick="window.setProtoState('loading')">Loading</button>
+  <button type="button" data-state-btn="error" onclick="window.setProtoState('error')">Error</button>
+  <button type="button" data-state-btn="modal" onclick="window.setProtoState('modal')">Modal / Form</button>
+</aside>
+
+<script>
+  (function () {
+    const ALL_STATES = ['populated', 'empty', 'loading', 'error', 'modal'];
+    window.setProtoState = function (target) {
+      ALL_STATES.forEach((name) => {
+        document.querySelectorAll('[data-proto-state="' + name + '"]').forEach((el) => {
+          el.hidden = name !== target;
+        });
+      });
+      document.querySelectorAll('[data-state-btn]').forEach((btn) => {
+        const active = btn.getAttribute('data-state-btn') === target;
+        btn.style.background = active ? '#38bdf8' : 'rgba(255,255,255,0.12)';
+        btn.style.color = active ? '#0f172a' : '#f8fafc';
+        btn.style.border = 'none';
+        btn.style.borderRadius = '8px';
+        btn.style.padding = '4px 10px';
+        btn.style.cursor = 'pointer';
+        btn.style.fontWeight = active ? '700' : '500';
+      });
+    };
+    document.addEventListener('DOMContentLoaded', () => window.setProtoState('populated'));
+  })();
+</script>

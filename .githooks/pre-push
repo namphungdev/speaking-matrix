@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+set -eu
+node harness/fixtures/run-fixtures.mjs
+node harness/checks/run-all.mjs --phase pre-push
