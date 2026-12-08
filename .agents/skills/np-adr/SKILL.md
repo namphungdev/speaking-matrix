@@ -30,12 +30,18 @@ metadata:
 
 ## Workflow Steps
 
-### Step 1: Conflict & Numbering Check
+### Step 1: Structured Clarification (Before Drafting)
+- Before drafting or editing any artifact, inspect the existing repository context and check for missing requirements, ambiguous scope, or design trade-offs.
+- If any decision is unclear, ask **2–4 concise, high-impact questions** framed as numbered options with a clearly marked `(Recommended)` default.
+- **Use the active runtime's interactive question/clarification tool if available** (otherwise present a concise numbered list in chat), and **WAIT for the Human's answers** before drafting.
+- If the Human has already provided complete, unambiguous answers, skip redundant questions and proceed directly.
+
+### Step 2: Conflict & Numbering Check
 1. Inspect `docs/decisions/` and `docs/decisions/INDEX.md` to determine the next sequential 4-digit ADR number (`NNNN`, e.g., `0002`).
 2. Verify whether this decision is **Standalone** (`supersedes: null`) or **Superseding** an existing accepted ADR (`supersedes: "NNNN"`).
 3. Never modify or delete any existing file in `docs/decisions/` whose YAML frontmatter specifies `status: accepted` (enforced mechanically by Layer 2 `PreToolUse` `exit code 2`).
 
-### Step 2: Draft New ADR (`docs/decisions/NNNN-<slug>.md`)
+### Step 3: Draft New ADR (`docs/decisions/NNNN-<slug>.md`)
 1. Create `docs/decisions/NNNN-<slug>.md` modeled strictly on `docs/decisions/0000-template.md` with YAML frontmatter:
    - `id`: `"NNNN"`
    - `title`: `"<Short Imperative Decision Title>"`
@@ -44,12 +50,12 @@ metadata:
    - `supersedes`: `null` or `"<old-NNNN>"`
 2. Clearly document **Context**, **Decision**, **Consequences** (positive + trade-offs), and **Mechanical Enforcement** (whether any rule can be checked deterministically in 0 tokens).
 
-### Step 3: Prepare `INDEX.md`, `architecture.md` & Proposed `harness/policy.yaml` Snippets
+### Step 4: Prepare `INDEX.md`, `architecture.md` & Proposed `harness/policy.yaml` Snippets
 1. Format the exact 1-line summary row using [ADR Index Row Format](assets/adr-index-row-format.md) and add it as `draft` in `docs/decisions/INDEX.md` (so `doc-garden-links` stays 1:1 synced and `SessionStart` remains aware of the pending decision).
 2. If global layer boundaries or topology change, draft recommended updates for `docs/architecture.md` (apply only after Human approves the ADR, or highlight clearly as pending).
 3. **Strict Protected-Path Rule (`harness/`):** If the decision introduces a mechanically checkable rule, **DO NOT write directly to `harness/policy.yaml` or `harness/checks/`** (hard-blocked by Layer 2 `exit code 2`). Instead, output an exact **Proposed `harness/policy.yaml` Snippet** as a fenced code block in the Gate handoff for manual Human application.
 
-### Step 4: Deterministic Hygiene Check
+### Step 5: Deterministic Hygiene Check
 1. Run `doc-garden-links`, `context-budget`, and `secrets-and-paths` from `harness/checks.tsv` and confirm `exit 0`.
 
 ## Guardrails

@@ -25,6 +25,12 @@ metadata:
 
 ## Workflow Steps
 
+### Optional (Discovery/Decision Skills): Structured Clarification (Before Drafting)
+- Before drafting or editing any artifact, inspect the existing repository context and check for missing requirements, ambiguous scope, or design trade-offs.
+- If any decision is unclear, ask **2–4 concise, high-impact questions** framed as numbered options with a clearly marked `(Recommended)` default.
+- **Use the active runtime's interactive question/clarification tool if available** (otherwise present a concise numbered list in chat), and **WAIT for the Human's answers** before drafting.
+- If the Human has already provided complete, unambiguous answers, skip redundant questions and proceed directly.
+
 ### Step 1: `<Action>`
 1. `<Clear imperative step>`
 

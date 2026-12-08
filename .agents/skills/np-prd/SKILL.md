@@ -31,7 +31,13 @@ metadata:
 
 Follow the `Draft -> Review -> Feedback -> Lock` loop (no implementation task plan overhead):
 
-### Step 1: Discovery & Ambiguity Elimination
+### Step 1: Structured Clarification (Before Drafting)
+- Before drafting or editing any artifact, inspect the existing repository context and check for missing requirements, ambiguous scope, or design trade-offs.
+- If any decision is unclear, ask **2–4 concise, high-impact questions** framed as numbered options with a clearly marked `(Recommended)` default.
+- **Use the active runtime's interactive question/clarification tool if available** (otherwise present a concise numbered list in chat), and **WAIT for the Human's answers** before drafting.
+- If the Human has already provided complete, unambiguous answers, skip redundant questions and proceed directly.
+
+### Step 2: Discovery & Ambiguity Elimination
 1. Review the Human's product vision, existing `docs/PRD.md` (if evolving into a new phase), `docs/architecture.md`, and any local seed notes in `.work/prd-seed-notes/`.
 2. Identify high-leverage ambiguities across:
    - Core user problem and measurable success outcomes.
@@ -41,7 +47,7 @@ Follow the `Draft -> Review -> Feedback -> Lock` loop (no implementation task pl
    - Key operational constraints (platforms, auth model, compliance, performance, offline/hardware needs).
 3. If critical scope decisions are missing, ask concise, targeted discovery questions and wait for Human answers before drafting the full PRD.
 
-### Step 2: Draft or Evolve `docs/PRD.md`
+### Step 3: Draft or Evolve `docs/PRD.md`
 1. Structure `docs/PRD.md` using [PRD Template](assets/prd-template.md) as the baseline layout.
 2. Keep `docs/PRD.md` strictly at the **product and capability level**:
    - Define a prioritized **Capability Map** (numbered or grouped so individual capabilities can later map cleanly to Track A `docs/specs/###-feature/` folders).
@@ -51,16 +57,16 @@ Follow the `Draft -> Review -> Feedback -> Lock` loop (no implementation task pl
 3. Do **NOT** paste full OpenAPI schemas, JSON payloads, or SQL table definitions into `docs/PRD.md` (those belong exclusively in `contracts/openapi.yaml` and Step 3 DB design).
 4. Do **NOT** invent features, integrations, or pricing tiers that the Human has not confirmed; mark open questions explicitly under an `Open Decisions` block.
 
-### Step 3: Verify Root Navigation Link
+### Step 4: Verify Root Navigation Link
 1. Inspect root `AGENTS.md` to confirm it links directly to `docs/PRD.md` so every downstream feature session inherits product context automatically.
 2. Confirm `docs/PRD.md` remains concise and focused (living product truth, not a sprint backlog or changelog).
 3. If root `AGENTS.md` lacks a link to `docs/PRD.md`, add the single navigation pointer while keeping root `AGENTS.md` within the line and byte limits enforced by `harness/policy.yaml`.
 
-### Step 4: Deterministic Hygiene Verification
+### Step 5: Deterministic Hygiene Verification
 1. Run the relevant documentation and context-budget checks registered in `harness/checks.tsv` (specifically `doc-garden-links` and `context-budget`).
 2. Confirm `exit 0` on all executed checks. Never bypass or suppress check failures.
 
-### Step 5: Iterate Until Scope Lock
+### Step 6: Iterate Until Scope Lock
 1. Present the drafted `docs/PRD.md` to the Human and highlight any remaining `Open Decisions`.
 2. Apply Human feedback in place (never create duplicate files such as `PRD-v2.md` or `PRD-final.md`).
 3. Repeat until the Human explicitly declares **PRD Scope Lock**.

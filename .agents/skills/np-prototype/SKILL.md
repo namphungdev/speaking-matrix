@@ -38,11 +38,17 @@ Before creating or editing `prototype.html`, print a concise **3–5 line Reuse 
 2. Navigation shell, typography, and component patterns reused from existing `docs/specs/*/prototype.html` files (if any).
 3. Any new shared token or layout convention being proposed for `docs/specs/_shared/`.
 
-### Step 2: Bootstrap or Align `docs/specs/_shared/` (If Needed)
+### Step 2: Structured Clarification (Before Drafting)
+- Before drafting or editing any artifact, inspect the existing repository context and check for missing requirements, ambiguous scope, or design trade-offs.
+- If any decision is unclear, ask **2–4 concise, high-impact questions** framed as numbered options with a clearly marked `(Recommended)` default.
+- **Use the active runtime's interactive question/clarification tool if available** (otherwise present a concise numbered list in chat), and **WAIT for the Human's answers** before drafting.
+- If the Human has already provided complete, unambiguous answers, skip redundant questions and proceed directly.
+
+### Step 3: Bootstrap or Align `docs/specs/_shared/` (If Needed)
 1. If `docs/specs/_shared/` does not yet define core visual tokens or base layout shell conventions (for example, on the repository's first UI feature), initialize or extend `docs/specs/_shared/` so the Human can approve shared tokens alongside the prototype.
 2. Keep shared design tokens consistent with the repository's design system referenced in root/nested `AGENTS.md`.
 
-### Step 3: Build or Update `docs/specs/###-feature/prototype.html`
+### Step 4: Build or Update `docs/specs/###-feature/prototype.html`
 1. Create (or update **in place** in Delta Mode) a **self-contained static HTML file** at `docs/specs/###-feature/prototype.html` that opens cleanly directly in any local browser without running a build server.
 2. Embed styling tokens matching `docs/specs/_shared/` and realistic mock data directly in the static file so consumer data needs are crystal clear for Step 3 (`np-contract-freeze`).
 3. Embed an interactive **State Switcher** toolbar modeled on [State Switcher Snippet](assets/state-switcher-snippet.html) allowing the Human to toggle every required UI state with one click:
@@ -54,11 +60,11 @@ Before creating or editing `prototype.html`, print a concise **3–5 line Reuse 
 4. Verify every interactive flow and data field in `docs/specs/###-feature/spec.md` is visually represented, and audit against [Visual Contract Checklist](references/visual-contract-checklist.md).
 5. **Zero Production Source Changes:** Do **NOT** modify production frontend or backend source files during Step 2.
 
-### Step 4: Deterministic Hygiene Check
+### Step 5: Deterministic Hygiene Check
 1. Run `doc-garden-links` and `context-budget` from `harness/checks.tsv` to confirm zero broken links and clean repository hygiene.
 2. Ensure all visible labels, mock copy, and comments in `prototype.html` are 100% English (unless the feature spec explicitly requires domain sample text).
 
-### Step 5: Iterate Until Gate 2 Visual Approval
+### Step 6: Iterate Until Gate 2 Visual Approval
 1. Instruct the Human to open `docs/specs/###-feature/prototype.html` in their browser and click through every state in the State Switcher.
 2. Iterate on layout, copy, spacing, and visible data fields in place until the Human explicitly grants **Gate 2 (Visual Approval)**.
 3. Once approved, `prototype.html` becomes the permanent **Visual Contract** and Consumer-First input to Step 3 (`np-contract-freeze`).
