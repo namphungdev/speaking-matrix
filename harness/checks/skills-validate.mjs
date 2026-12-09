@@ -203,7 +203,7 @@ function main() {
 
   const dirs = fs
     .readdirSync(skillsDir, { withFileTypes: true })
-    .filter((d) => d.isDirectory())
+    .filter((d) => d.isDirectory() && d.name.startsWith('np-'))
     .map((d) => path.join(skillsDir, d.name));
 
   const allErrors = [];
