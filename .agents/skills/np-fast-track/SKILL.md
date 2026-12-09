@@ -42,7 +42,7 @@ Execute the 3-step condensed flow (`docs/sop.md` §7):
 ### Step 2: Implement Scoped Fix & Mandatory Regression Test
 1. Apply the minimal, clean fix strictly within the diagnosed scope (no opportunistic unrelated edits).
 2. **Mandatory Regression Test (Bug-Fixes):** Add a focused automated regression test proving the bug reproduces without the fix and passes with the fix. Never delete or weaken existing tests (`tests-not-weakened`).
-3. For Post-Deploy Case 1 Pure UI tweaks where observable UI layout/copy changed, lightly sync `docs/specs/###-feature/spec.md` (bump minor version) and `prototype.html` before handoff to prevent living-doc drift.
+3. For Post-Deploy Case 1 Pure UI tweaks where observable UI layout/copy changed, lightly sync `docs/specs/###-feature/spec.md` (bump minor version) and Stitch screen / `docs/specs/_shared/DESIGN.md` (if applicable) before handoff to prevent living-doc drift.
 
 ### Step 3: Verify Deterministically & Record Audit Log
 1. Run all relevant verification commands from nested `AGENTS.md` (typecheck, lint, unit/component tests, build) plus `harness/checks.tsv` gates (`no-inline-disables`, `tests-not-weakened`, `secrets-and-paths`, `doc-garden-links`).
@@ -65,6 +65,6 @@ Stop after Step 3 and hand off complete `[BS-4]` evidence for Human review and m
 ### Required `[BS-4]` Handoff Summary
 - **Human `[BS-2]` Exemption Reference:** Confirmed explicit authorization + zero API/DB boundary impact proof.
 - **Root Cause & Regression Test:** Exact bug/tweak summary and path to the added regression test.
-- **Living Doc & Audit Trail:** Path to `docs/log/YYYYMMDD-<feature>-<slug>.md` (and updated `spec.md`/`prototype.html` if Case 1 UI).
+- **Living Doc & Audit Trail:** Path to `docs/log/YYYYMMDD-<feature>-<slug>.md` (and updated `spec.md` / `DESIGN.md` if Case 1 UI).
 - **Commands Executed & Exit Codes:** Exact verification commands from nested `AGENTS.md` and `harness/checks.tsv` (`exit 0`).
 - **Change Summary:** Output of `git diff --stat`.

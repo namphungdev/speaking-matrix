@@ -2,7 +2,7 @@
 
 ## 1. Anti-Premature-Victory E2E Rules
 - **Persistence Proof Required:** Never stop after an optimistic UI update or mock response. Reload the page (UI) or perform an independent read query (BE-only) to prove data was committed to the isolated Testing DB and re-hydrated cleanly.
-- **Visual Parity Check (UI Features):** Compare rendered live browser screenshots/traces against `docs/specs/###-feature/prototype.html` across populated, empty, loading, and error states; flag any unintended layout drift.
+- **Visual Parity Check (UI Features):** Compare rendered live browser screenshots/traces against the approved Stitch screens (`stitch_project_id` / `stitch_screen_ids` via Stitch MCP) and `docs/specs/_shared/DESIGN.md` across populated, empty, loading, and error states; flag any unintended layout drift.
 - **Negative Path Proof:** Execute at least one invalid-input request (verifying contract error envelope rendering) and one unauthenticated/unauthorized request (verifying 401/403 denial without leaking data).
 
 ## 2. Quick Security Diff Audit Checklist

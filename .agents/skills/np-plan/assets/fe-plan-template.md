@@ -11,7 +11,7 @@ baseline_commit: "<git rev-parse HEAD>"
 # Implementation Plan: <Feature Title> (Step 4 — Frontend)
 
 - **Feature Spec:** `docs/specs/<###-feature>/spec.md`
-- **Visual Contract:** `docs/specs/<###-feature>/prototype.html`
+- **Visual Contract:** Approved Stitch Screens (`stitch_project_id` / `stitch_screen_ids` in `spec.md`) + `docs/specs/_shared/DESIGN.md`
 - **Canonical API Contract:** `contracts/openapi.yaml`
 - **Created:** `YYYY-MM-DD HH:MM`
 - **Rollback Checkpoint (Stamped at Step 6):** `TBD (Git Commit Hash / Tag: checkpoint/<feature>-vX.Y)`
@@ -56,7 +56,7 @@ Hook --> Types
 - **Performance / Concurrency Notes:** `<Stale time, duplicate mutation guard, abort/cancellation>`
 - **Verification:** `<Typecheck + mock handler unit test>`
 
-### - [ ] FE-2: `<Production UI Components Matching prototype.html>`
+### - [ ] FE-2: `<Production UI Components Matching Approved Stitch Screens & DESIGN.md>`
 - **Target File(s):** `<apps/web/src/features/<feature>/components/...>`
 - **Parameters / Props:** `<Component prop interfaces>`
 - **Returns / UI States:** `<Populated, Empty, Loading skeleton, Error banner + retry, Validation>`

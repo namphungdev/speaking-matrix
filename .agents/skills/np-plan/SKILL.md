@@ -22,7 +22,7 @@ Embedded OpenAPI schema `description`, `example`, `x-*` extension fields, and ex
 
 ### When NOT to Activate
 - Writing or modifying production source code, tests, or database migrations (use `np-execute` after the plan is `status: approved`).
-- Authoring feature specs, static HTML prototypes, or API/DB freezes (use `np-spec`, `np-prototype`, or `np-contract-freeze`).
+- Authoring feature specs, Stitch UI designs, or API/DB freezes (use `np-spec`, `np-ui-design`, or `np-contract-freeze`).
 - Human-exempted isolated bug-fixes or Post-Deploy Case 1 pure UI tweaks (use `np-fast-track`).
 - Creating a combined `fullstack` plan merging Step 4 and Step 5 — **strictly forbidden** to preserve Contract-First SOP order (Step 4 FE + Mock before Step 5 BE + DB).
 
@@ -36,7 +36,7 @@ Whenever scope, `task_type`, or an architectural trade-off is ambiguous:
 
 ### Step 0: Preflight & Model Advisory
 1. Verify the active Git branch is a dedicated feature branch (`feat/*`) and **NOT** a protected trunk branch declared in `harness/policy.yaml`.
-2. Verify mandatory locked inputs exist: `docs/specs/<###-feature>/spec.md` and `contracts/openapi.yaml` (plus `docs/specs/<###-feature>/prototype.html` for `frontend`, or `.work/<###-feature>/db-design.md` for `backend`).
+2. Verify mandatory locked inputs exist: `docs/specs/<###-feature>/spec.md` and `contracts/openapi.yaml` (plus `stitch_project_id` / `stitch_screen_ids` in `spec.md` and `docs/specs/_shared/DESIGN.md` for `frontend`, or `.work/<###-feature>/db-design.md` for `backend`).
 3. Print the 1-line model advisory at the start of the turn:
    > *Recommended model for `np-plan`: **Neon** (or **Carbon** for complex backend transactions; switch in your host model selector if currently on a lighter tier).*
 
@@ -50,7 +50,7 @@ Whenever scope, `task_type`, or an architectural trade-off is ambiguous:
 
 ### Step 2: Scoped Tier 3 Context & Effort Budget
 1. Load `docs/decisions/INDEX.md` and **only** the Tier 3 resources matching `task_type` (never cross-read unrelated stack directories):
-   - **`frontend`:** `apps/web/AGENTS.md`, `docs/specs/<###-feature>/prototype.html`, [Plan Review Contract](references/plan-review-contract.md), [FE & BE Planning Rules](references/fe-be-planning-rules.md), and [FE Plan Template](assets/fe-plan-template.md).
+   - **`frontend`:** `apps/web/AGENTS.md`, `docs/specs/<###-feature>/spec.md`, `docs/specs/_shared/DESIGN.md`, approved Stitch screens (via Stitch MCP), [Plan Review Contract](references/plan-review-contract.md), [FE & BE Planning Rules](references/fe-be-planning-rules.md), and [FE Plan Template](assets/fe-plan-template.md).
    - **`backend`:** `services/api/AGENTS.md`, `.work/<###-feature>/db-design.md`, [Plan Review Contract](references/plan-review-contract.md), [FE & BE Planning Rules](references/fe-be-planning-rules.md), and [BE Plan Template](assets/be-plan-template.md).
 2. Declare an **Effort Budget** before inspecting source files:
    - `small` (1–3 files): at most 6 file reads, at most 3 searches.

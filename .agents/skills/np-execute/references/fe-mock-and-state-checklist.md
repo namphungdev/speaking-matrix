@@ -3,9 +3,9 @@
 Verify every item during Step 4 execution and before presenting Gate 4b:
 
 ## 1. Visual Contract Fidelity (No Slop)
-- Every screen region, interactive control, and copy element aligns with `docs/specs/###-feature/prototype.html`.
-- Zero raw copy-pasted static prototype HTML markup or prototype State Switcher code leaked into production components.
-- Uses repository design tokens and reusable UI primitives defined in nested FE `AGENTS.md`.
+- Every screen region, interactive control, and copy element aligns with the approved Stitch screens and `docs/specs/_shared/DESIGN.md`.
+- Zero raw copy-pasted Stitch HTML markup or inline style blobs leaked into production components.
+- Uses `docs/specs/_shared/DESIGN.md` tokens and reusable UI primitives defined in nested FE `AGENTS.md`.
 
 ## 2. Contract & Mock Hygiene
 - All API request/response types are imported exclusively from the Step 3 generated types module (zero duplicate hand-written DTO interfaces).

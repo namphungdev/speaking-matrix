@@ -20,7 +20,7 @@ metadata:
 
 ### When NOT to Activate
 - Editing an existing `status: accepted` ADR in place (**strictly forbidden** — always draft a new superseding ADR file instead).
-- Routine feature specification, prototyping, or bug-fixing without architectural impact (use `np-spec`, `np-prototype`, or `np-fast-track`).
+- Routine feature specification, UI design, or bug-fixing without architectural impact (use `np-spec`, `np-ui-design`, or `np-fast-track`).
 - General broken-link or documentation drift cleanup (use `np-doc-garden`).
 
 ### Mandatory Pre-Conditions

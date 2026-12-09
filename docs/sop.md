@@ -33,13 +33,12 @@ All durable project knowledge MUST live inside the Git repository. Artifacts are
 │   │   ├── INDEX.md                       # 1-line summary index (loaded at SessionStart)
 │   │   └── 0000-template.md               # Template for superseding draft ADRs
 │   ├── specs/                             # LIVING FEATURE TRUTH (1 feature = 1 fixed ### folder)
-│   │   ├── _shared/                       # Shared design tokens, base layouts, cross-cutting UI/API rules
+│   │   ├── _shared/
+│   │   │   └── DESIGN.md                  # Shared Design System Contract (tokens, layouts, micro-states)
 │   │   ├── 001-auth/
-│   │   │   ├── spec.md                    # Current production behavior & rules (semantic versioned)
-│   │   │   └── prototype.html             # Approved static HTML UI library (Visual Contract)
+│   │   │   └── spec.md                    # Current production behavior, rules & Stitch screen IDs
 │   │   └── 002-product/
-│   │       ├── spec.md
-│   │       └── prototype.html
+│   │       └── spec.md
 │   ├── plans/                             # EXECUTION HISTORY (Append-only, never overwritten)
 │   │   └── YYYYMMDD-HHMM-<feature>.md     # Task plans for Steps 4-6 + Git Commit/Tag Checkpoint
 │   └── log/                               # CHANGE & AUDIT TRAIL (Traceability & rollback index)
@@ -53,7 +52,7 @@ All durable project knowledge MUST live inside the Git repository. Artifacts are
 
 ### Artifact Versioning & Anti-Drift Rules
 
-1. **Fixed Feature Folders (`docs/specs/###-feature/`):** Each feature keeps ONE permanent numbered directory (e.g., `002-product/`). Future modifications update `spec.md` and `prototype.html` **in place** while incrementing the YAML frontmatter `version`. Agents MUST NOT create duplicate versioned files (`spec-v1.md`, `spec-v2.md`) or new feature numbers (`005-product-add-brand/`) for changes to an existing feature.
+1. **Fixed Feature Folders (`docs/specs/###-feature/`):** Each feature keeps ONE permanent numbered directory (e.g., `002-product/`). Future modifications update `spec.md` (along with linked Stitch screens and `docs/specs/_shared/DESIGN.md` when applicable) **in place** while incrementing the YAML frontmatter `version`. Agents MUST NOT create duplicate versioned files (`spec-v1.md`, `spec-v2.md`) or new feature numbers (`005-product-add-brand/`) for changes to an existing feature.
 2. **Living Spec Frontmatter:** Every `docs/specs/###-feature/spec.md` MUST begin with:
    ```yaml
    ---
@@ -61,10 +60,13 @@ All durable project knowledge MUST live inside the Git repository. Artifacts are
    version: "1.0"
    last_updated: "YYYY-MM-DD"
    status: active
+   # Optional (populated at Step 2 for UI features):
+   # stitch_project_id: "projects/<id>"
+   # stitch_screen_ids: ["<screen-id>"]
    ---
    ```
 3. **Append-Only Plans & Rollback Checkpoints (`docs/plans/`):** Every implementation wave (initial build or post-deploy upgrade) creates a new file `docs/plans/YYYYMMDD-HHMM-<feature>.md`. Once completed, the plan is frozen as history and stamped with the merged **Git Commit Hash** (or **Git Tag**, e.g., `checkpoint/<feature>-v1.0`) so it serves as both an audit record and an exact Git rollback checkpoint.
-4. **Traceability Log (`docs/log/`):** Every meaningful change to `spec.md`, `prototype.html`, API contract, or DB schema MUST produce a concise record (`~10–15 lines`) in `docs/log/YYYYMMDD-<feature>-<slug>.md` capturing: Date, Scope, Delta summary, Requester/Reason, and Commit/PR reference.
+4. **Traceability Log (`docs/log/`):** Every meaningful change to `spec.md`, Stitch screens / `docs/specs/_shared/DESIGN.md`, API contract, or DB schema MUST produce a concise record (`~10–15 lines`) in `docs/log/YYYYMMDD-<feature>-<slug>.md` capturing: Date, Scope, Delta summary, Requester/Reason, and Commit/PR reference.
 5. **Immutable ADRs (`docs/decisions/`):** Each Architectural Decision Record MUST be a separate `.md` file. Files with `status: accepted` MUST NOT be edited by Agents; conflicting requirements require drafting a new superseding ADR for Human approval.
 
 ---
@@ -94,9 +96,9 @@ Every full-stack feature moves sequentially through **6 steps** split into two d
 │  Step 1: Feature Spec (PM & BA)          [Draft → Review → Feedback → Lock]  │
 │             │                                                                │
 │             ▼                                                                │
-│  Step 2: Static HTML Prototype (Design)  [Draft → Review → Feedback → Lock]  │
+│  Step 2: UI Design via Stitch MCP        [Draft → Review → Feedback → Lock]  │
 └─────────────┼────────────────────────────────────────────────────────────────┘
-              │  Handoff Package: spec.md + prototype.html (Visual Contract)
+              │  Handoff Package: spec.md + Stitch Screens + _shared/DESIGN.md
               ▼  (Natural pause point — clean context session for Engineering)
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │ TRACK B: ENGINEERING TRACK (Delivery — Feature Branch + 3-Layer Harness)     │
@@ -122,7 +124,7 @@ Every full-stack feature moves sequentially through **6 steps** split into two d
 | Track | Step | Role Metaphor | Execution Mechanism | Primary Output Artifact |
 | :--- | :--- | :--- | :--- | :--- |
 | **Design** | **1. Feature Spec** | PM & BA | `Draft → Review → Feedback → Lock` | `docs/specs/###-feature/spec.md` |
-| **Design** | **2. Static HTML Prototype** | Designer | `Draft → Review → Feedback → Lock` | `docs/specs/###-feature/prototype.html` |
+| **Design** | **2. UI Design via Stitch MCP** | Designer | `Draft → Review → Feedback → Lock` | Approved Stitch Screens + `docs/specs/_shared/DESIGN.md` + `stitch_project_id` / `stitch_screen_ids` in `spec.md` |
 | **Engineering** | **3. API Contract & DB Freeze** | Architect | `Draft → Review → Feedback → Freeze` | `contracts/openapi.yaml`, `.work/<task>/db-design.md`, Generated Types & Mocks |
 | **Engineering** | **4. Frontend + Mock Data** | FE Dev | `Plan Tasks → Approve → Execute` | `docs/plans/YYYYMMDD-HHMM-<feature>.md` + ReactJS UI & Component Tests |
 | **Engineering** | **5. Backend + DB Migration** | BE Dev | `Plan Tasks → Approve → Execute` | DB Migrations (Test DB), BE Layers, AuthZ/Logs, Unit/Integration/Serialization Tests |
@@ -150,15 +152,19 @@ Every full-stack feature moves sequentially through **6 steps** split into two d
 
 ---
 
-### Step 2: Static HTML Prototype — Visual Contract (Designer)
-* **Goal:** Lock UX, layout, and exact consumer data needs visually at minimal token cost before freezing APIs or DB schemas.
-* **Mechanism:** `Draft → Review → Feedback → Lock`. Before drafting, the Agent prints a 3–5 line **Reuse Check** listing which shared tokens/layouts from `docs/specs/_shared/` or prior prototypes it will inherit.
-* **Inputs:** Locked `docs/specs/###-feature/spec.md`, `docs/specs/_shared/`, existing `docs/specs/*/prototype.html`.
+### Step 2: UI Design via Stitch MCP — Visual Contract (Designer)
+* **Goal:** Lock UX, layout, and exact consumer data needs visually using Google Stitch before freezing APIs or DB schemas.
+* **Mechanism:** `Draft → Review → Feedback → Lock`. Before generating or updating screens, the Agent prints a 3–5 line **Reuse Check** listing which shared tokens, components, and layout rules from `docs/specs/_shared/DESIGN.md` (and existing Stitch screens) it will inherit.
+* **Inputs:** Locked `docs/specs/###-feature/spec.md`, `docs/specs/_shared/DESIGN.md`, existing Stitch project/screens (via Stitch MCP).
 * **Actions:**
-  1. Build a self-contained static HTML file at `docs/specs/###-feature/prototype.html` (using shared design tokens / Tailwind CDN and embedded mock JS; zero changes to production source code).
-  2. Include an interactive **State Switcher** allowing the Human to toggle and test all required UI states directly in the browser (**Populated Data / Empty / Loading / Error / Modals & Forms**).
-  3. Keep styling, colors, Header/Footer/Navigation, and typography consistent with `docs/specs/_shared/`.
-* **Human Gate 2 (Visual Approval):** Human opens `prototype.html` in a browser, clicks through all flows, and iterates with the Agent until visually satisfied. Once approved, `prototype.html` becomes the **Visual Contract** and is retained permanently in the repo as the project's UI reference library.
+  1. Generate or iterate UI screens in **Google Stitch** (via Stitch MCP, with zero changes to production source code) grounded in `spec.md` and `docs/specs/_shared/DESIGN.md`.
+  2. **UI State Responsibility Split:**
+     * **Google Stitch** owns primary screen layouts, domain data representation, and feature-specific **Modals / Empty** states.
+     * **Micro-states** (**Loading** skeletons, **Error** banners/retry, and **Validation** feedback) are standardized once in `docs/specs/_shared/DESIGN.md` + `docs/specs/###-feature/spec.md` and verified in production components during Step 4 (no static JS State Switcher required).
+  3. Keep styling, colors, Header/Footer/Navigation, and typography consistent with `docs/specs/_shared/DESIGN.md`.
+* **Human Gate 2 (Visual Approval):** Human inspects and approves the screens directly in **Google Stitch**. Once approved, the Agent:
+  1. Synchronizes any newly introduced design tokens or reusable component patterns into `docs/specs/_shared/DESIGN.md`.
+  2. Records `stitch_project_id` and `stitch_screen_ids` in the YAML frontmatter of `docs/specs/###-feature/spec.md`.
 
 *(Note: Track A may be executed ahead of Track B for a cohesive group of related screens—just like completing a Figma deck—before breaking work into individual Engineering Track feature branches.)*
 
@@ -167,9 +173,9 @@ Every full-stack feature moves sequentially through **6 steps** split into two d
 ### Step 3: API Contract & Database Schema Freeze (Architect)
 * **Goal:** Derive the single authoritative API contract and database design directly from the approved Visual Contract (true Consumer-First), then freeze both and auto-generate types and mocks.
 * **Mechanism:** `Draft → Review → Feedback → Freeze` (no task plan needed).
-* **Inputs:** Locked `spec.md`, locked `prototype.html`, existing `contracts/openapi.yaml`, `docs/architecture.md`, `docs/decisions/INDEX.md`.
+* **Inputs:** Locked `spec.md` (including `stitch_project_id` and `stitch_screen_ids`), Approved Stitch Screens (read via Stitch MCP), `docs/specs/_shared/DESIGN.md`, existing `contracts/openapi.yaml`, `docs/architecture.md`, `docs/decisions/INDEX.md`.
 * **Actions:**
-  1. **API Contract (`contracts/openapi.yaml`):** Define or update endpoints, request/response shapes, required vs. optional fields, nullability, enums, pagination, error schemas, and `security` (AuthN/AuthZ) requirements matching every data need observed in `prototype.html`.
+  1. **API Contract (`contracts/openapi.yaml`):** Define or update endpoints, request/response shapes, required vs. optional fields, nullability, enums, pagination, error schemas, and `security` (AuthN/AuthZ) requirements matching every data need observed in the approved Stitch Screens and `spec.md`.
   2. **Database Design (`.work/<task>/db-design.md`):** Specify new/modified tables, columns, types, foreign keys, indexes, constraints, backfill defaults for existing rows, and migration safety strategy (Two-Step Migration for destructive changes).
   3. **ADR Check:** If the change introduces a Breaking Change (`[BS-2]`) or conflicts with an accepted ADR, draft a superseding ADR in `docs/decisions/` and halt until approved.
   4. **Validate & Generate:** Run official schema linter/validator + `$ref` allowlist check -> execute pinned codegen tooling (least privilege, no network/secret access) to regenerate **FE Types, API Client, and Mock Fixtures** (plus BE Boundary DTOs if configured).
@@ -178,15 +184,15 @@ Every full-stack feature moves sequentially through **6 steps** split into two d
 ---
 
 ### Step 4: Frontend Implementation with Mock Data (FE Dev)
-* **Goal:** Implement real production UI matching `prototype.html` and typed against the frozen contract's generated types and mocks—enabling real interactive validation before writing backend migrations.
+* **Goal:** Implement real production UI matching the approved Stitch Screens and `docs/specs/_shared/DESIGN.md`, typed against the frozen contract's generated types and mocks—enabling real interactive validation before writing backend migrations.
 * **Mechanism:** **`Plan Tasks → Human Approval → Execute Plan`** (mandatory).
-* **Inputs:** Frozen `contracts/openapi.yaml`, Generated Types & Mock Fixtures (Step 3), `prototype.html` (Step 2), repository FE architecture & design system.
+* **Inputs:** Frozen `contracts/openapi.yaml`, Generated Types & Mock Fixtures (Step 3), Approved Stitch Screens (read via Stitch MCP), `docs/specs/_shared/DESIGN.md`, `docs/specs/###-feature/spec.md`, repository FE architecture & design system.
 * **Actions:**
   1. **Plan Tasks:** Create `docs/plans/YYYYMMDD-HHMM-<feature>.md` breaking Step 4 into discrete, reviewable tasks (file paths, reused UI components, state/routing wiring, test cases). **Hard Stop for Human Plan Approval.**
   2. **Execute Plan:**
-     * Translate `prototype.html` faithfully into production ReactJS/FE components adhering to repository architecture and design system (**MUST NOT** raw copy-paste static prototype HTML/inline styles).
+     * Translate the layout from Stitch MCP faithfully into clean, idiomatic production ReactJS/FE components adhering to repository architecture and `docs/specs/_shared/DESIGN.md` (**MUST NOT** raw copy-paste exported Stitch HTML/inline styles).
      * Import Generated Types and Mock Fixtures directly (**MUST NOT** hand-write duplicate API DTOs/interfaces).
-     * Implement all approved states: loading skeletons, empty states, form validation, and error handling mapped to contract error codes.
+     * Implement all required UI states defined in `spec.md` and `docs/specs/_shared/DESIGN.md`: populated data, empty states, loading skeletons, form validation, and error handling mapped to contract error codes.
      * Write unit/component tests against the contract-validated mock fixtures.
   3. **Verify:** Run static typecheck (0 errors), linter (0 inline disables per `[BS-1]`), and component test suite (100% pass).
 * **Human Gate 4 (FE Evidence Gate):** Agent submits `[BS-4]` evidence (commands, exit 0, test counts, `git diff --stat`). Human may run the live React app against typed mocks. If any API shape gap surfaces here, Agent MUST stop and run the **7-Step Contract Change Protocol** (Section 6) before proceeding to Step 5.
@@ -218,12 +224,12 @@ Every full-stack feature moves sequentially through **6 steps** split into two d
   3. **Browser E2E Verification (Anti-Premature Victory):** Execute automated browser E2E tests (e.g., Playwright / Puppeteer MCP) covering:
      * At least one complete End-to-End Happy Path (including full page reload to confirm real DB persistence).
      * Key negative/error paths (invalid payload, unauthorized/unauthenticated access).
-     * Capture screenshots or browser traces comparing rendered live UI against `docs/specs/###-feature/prototype.html`.
+     * Capture screenshots or browser traces comparing rendered live UI against the approved Stitch Screens (fetched via Stitch MCP per `stitch_project_id` / `stitch_screen_ids`).
   4. **Deterministic Harness & Quick Security Audit:**
      * Run all deterministic checks in `harness/checks.tsv` (`tests-not-weakened`, `[BS-1]` inline-lint scan, secret scan, protected-file check, `skills-ref validate`, `$ref` allowlist).
      * Verify feature security checklist on diff: AuthZ on every new endpoint, XSS/SQLi protection, no unintended internal DB fields leaked in responses.
   5. **Synchronize Living Docs, Audit Trail & Checkpoint:**
-     * Confirm `docs/specs/###-feature/spec.md` and `prototype.html` match final delivered behavior.
+     * Confirm `docs/specs/###-feature/spec.md` (including `stitch_project_id` / `stitch_screen_ids`) and `docs/specs/_shared/DESIGN.md` match final delivered behavior.
      * Update `docs/decisions/INDEX.md` if any new ADR was approved.
      * Create change log entry at `docs/log/YYYYMMDD-<feature>-<slug>.md`.
      * Stamp the final Git Commit Hash / Tag into `docs/plans/YYYYMMDD-HHMM-<feature>.md` as a rollback Checkpoint.
@@ -235,7 +241,7 @@ Every full-stack feature moves sequentially through **6 steps** split into two d
 ## 5. Contract Engineering Rules (Migrated & Patched v1.1)
 
 1. **Single Canonical Artifact:** Each FE–BE or service boundary MUST have exactly ONE authoritative, version-controlled, machine-checkable contract file (e.g., `contracts/openapi.yaml`). Duplicating payload definitions independently across prose specs, wikis, manual mocks, and code is strictly forbidden.
-2. **Consumer-First Design:** Contracts MUST be designed from consumer workflows locked in `prototype.html`—never by passively exposing internal database tables.
+2. **Consumer-First Design:** Contracts MUST be designed from consumer workflows locked in approved Stitch Screens and `spec.md`—never by passively exposing internal database tables.
 3. **Eradicate Hand-Written Boundary Types (Patch v1.1):**
    * Immediately after code generation in Step 3, Agents MUST delete any duplicate hand-written API types/interfaces in **Frontend code** and at the **Backend API Boundary**.
    * **Backend Layer Exception:** Internal Backend **Domain Entities and Application Models** MUST remain decoupled from generated API types to preserve Clean Architecture boundaries, with explicit mapping at the API Boundary layer.
@@ -286,11 +292,11 @@ If a missing field, incorrect type, or business-rule mismatch is discovered duri
 
 After a feature is deployed to Production, subsequent customer changes MUST follow **Delta Mode**—updating existing living artifacts rather than rewriting from scratch—according to impact severity:
 
-| Post-Deploy Scenario | Required Flow | `spec.md` & `prototype.html` | `contracts/openapi.yaml` | Database | `docs/plans/` & `docs/log/` |
+| Post-Deploy Scenario | Required Flow | `spec.md`, Stitch Screens & `DESIGN.md` | `contracts/openapi.yaml` | Database | `docs/plans/` & `docs/log/` |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Case 1: Pure UI Change** *(No BE/DB impact; e.g., hiding 1 of 5 rendered fields)* | **Fast-Track FE** *(Requires explicit Human `[BS-2]` approval)* | Lightly synced before commit (bump version) to prevent drift | Untouched *(Security exception: if hiding for privacy/AuthZ, strip at BE → Case 2)* | Untouched | Plan optional; **MUST** add 1 entry to `docs/log/` |
-| **Case 2: Breaking / Field Removal impacting BE & DB** *(e.g., removing `subdescription` input)* | **Quick Delta Steps 1–2 → Strict Steps 3–6** | Updated in place (bump version) | Multi-client: `optional` + `deprecated: true` first. Single synchronized web app removing field: Breaking Change (`[BS-2]`) + regen types | **Two-Step Migration:** Wave 1 alters column to `NULLABLE` & removes BE validation (safe rollback). Wave 2 (separate PR after soak) runs `DROP COLUMN`. | **New** timestamped plan in `docs/plans/` + entry in `docs/log/` |
-| **Case 3: Additive Change impacting FE, BE & DB** *(e.g., adding `brand` field)* | **Full 6 Steps in Delta Mode** | Updated in place inside existing `###-feature/` folder + visual approval | Add field (optional = Non-breaking; required = Breaking + ADR per `[BS-2]`) + regen types | Add column/table + define backfill/default for existing rows | **New** timestamped plan in `docs/plans/` + entry in `docs/log/` |
+| **Case 1: Pure UI Change** *(No BE/DB impact; e.g., hiding 1 of 5 rendered fields)* | **Fast-Track FE** *(Requires explicit Human `[BS-2]` approval)* | Lightly synced before commit (`spec.md` version bump + Stitch / `DESIGN.md` if applicable) to prevent drift | Untouched *(Security exception: if hiding for privacy/AuthZ, strip at BE → Case 2)* | Untouched | Plan optional; **MUST** add 1 entry to `docs/log/` |
+| **Case 2: Breaking / Field Removal impacting BE & DB** *(e.g., removing `subdescription` input)* | **Quick Delta Steps 1–2 → Strict Steps 3–6** | `spec.md` updated in place (bump version) + Stitch screen updated & `DESIGN.md` synced | Multi-client: `optional` + `deprecated: true` first. Single synchronized web app removing field: Breaking Change (`[BS-2]`) + regen types | **Two-Step Migration:** Wave 1 alters column to `NULLABLE` & removes BE validation (safe rollback). Wave 2 (separate PR after soak) runs `DROP COLUMN`. | **New** timestamped plan in `docs/plans/` + entry in `docs/log/` |
+| **Case 3: Additive Change impacting FE, BE & DB** *(e.g., adding `brand` field)* | **Full 6 Steps in Delta Mode** | `spec.md` updated in place inside `###-feature/` + Stitch visual approval + `DESIGN.md` synced | Add field (optional = Non-breaking; required = Breaking + ADR per `[BS-2]`) + regen types | Add column/table + define backfill/default for existing rows | **New** timestamped plan in `docs/plans/` + entry in `docs/log/` |
 
 ### Fast-Track / Bug-Fix Condensed Flow (Human-Approved Exemption Only)
 
@@ -330,7 +336,7 @@ At every intermediate Human Gate (Steps 1–5) and the final Merge Gate (Step 6)
 2. **Exit Codes:** Explicit confirmation of `exit 0` (or exact failure code on escalation).
 3. **Change Summary:** Concise `git diff --stat` showing exact files added/modified/deleted.
 4. **Stage-Specific Proof:**
-   * Step 1–2: Path to `spec.md` / `prototype.html` and Reuse Check summary.
+   * Step 1–2: Path to `spec.md`, `stitch_project_id` / `stitch_screen_ids`, `docs/specs/_shared/DESIGN.md` sync status, and Reuse Check summary.
    * Step 3: Schema linter output, regenerated type/mock paths, zero hand-written DTO check.
    * Step 4–5: Test runner summary (pass/fail counts, duration, coverage non-regression, serialization check, migration diff).
    * Step 6: Live browser E2E logs + screenshots/traces, full `harness/checks.tsv` output, and `docs/log/` path.

@@ -16,18 +16,18 @@ Embedded OpenAPI schema `description`, `example`, `x-*` extension fields, and ex
 ## Activation & Pre-Conditions
 
 ### When to Activate
-- Starting **Track B — Step 3: API Contract & Database Schema Freeze** (`docs/sop.md` §4) after Track A has locked `docs/specs/###-feature/spec.md` and `docs/specs/###-feature/prototype.html`.
+- Starting **Track B — Step 3: API Contract & Database Schema Freeze** (`docs/sop.md` §4) after Track A has locked `docs/specs/###-feature/spec.md` and approved Stitch screens (`stitch_project_id` / `stitch_screen_ids`) plus `docs/specs/_shared/DESIGN.md`.
 - Starting Step 3 directly after `spec.md` lock for a **Backend-Only / Non-UI** feature.
 - Executing planned Step 3 contract and schema updates during Post-Deploy **Delta Mode** (Case 2 or Case 3).
 
 ### When NOT to Activate
 - Mid-flight contract mismatch discovered during active Step 4 (FE) or Step 5 (BE) implementation (halt immediately and use `np-contract-change`).
-- Before `spec.md` (and `prototype.html` for UI features) is locked by the Human.
+- Before `spec.md` (and Stitch visual approval for UI features) is locked by the Human.
 - Implementation of FE components, BE handlers, or database migrations (use `np-plan` followed by `np-execute`).
 
 ### Mandatory Pre-Conditions
 1. **Feature Branch Check:** Confirm the active Git branch is a dedicated feature branch and **NOT** a protected trunk branch declared in `harness/policy.yaml` before modifying `contracts/openapi.yaml` or generating code.
-2. **Authoritative Context Load:** Read root `AGENTS.md`, nested FE/BE `AGENTS.md` (to discover exact schema linter and codegen commands), `docs/architecture.md`, `docs/decisions/INDEX.md`, `contracts/openapi.yaml`, `docs/specs/###-feature/spec.md`, and `docs/specs/###-feature/prototype.html` (if UI feature).
+2. **Authoritative Context Load:** Read root `AGENTS.md`, nested FE/BE `AGENTS.md` (to discover exact schema linter and codegen commands), `docs/architecture.md`, `docs/decisions/INDEX.md`, `contracts/openapi.yaml`, `docs/specs/###-feature/spec.md`, `docs/specs/_shared/DESIGN.md`, and the approved Stitch screens via Stitch MCP (`get_screen` using `stitch_project_id` / `stitch_screen_ids` if UI feature).
 3. **Tier 3 Resources (Load On Demand):** Read [DB Design Template](assets/db-design-template.md) and [OpenAPI Security & Codegen Guide](references/openapi-security-and-codegen.md).
 
 ## Workflow Steps
@@ -35,7 +35,7 @@ Embedded OpenAPI schema `description`, `example`, `x-*` extension fields, and ex
 Follow the `Draft -> Review -> Feedback -> Freeze` loop (no implementation task plan required):
 
 ### Step 1: Consumer-First API Contract Authoring (`contracts/openapi.yaml`)
-1. Derive endpoints, request/response shapes, and status codes strictly from consumer needs locked in `docs/specs/###-feature/prototype.html` (or from `spec.md` consumer flows for **Backend-Only / Non-UI** features) — never passively expose internal database tables.
+1. Derive endpoints, request/response shapes, and status codes strictly from consumer needs locked in approved Stitch screens (read via Stitch MCP) and `docs/specs/###-feature/spec.md` — never passively expose internal database tables.
 2. Define explicitly for every operation:
    - Required vs. optional fields, nullability, string/numeric formats, enums, and pagination envelopes.
    - Standard error response schemas matching the repository's API envelope conventions declared in nested `AGENTS.md`.
@@ -76,7 +76,7 @@ Follow the `Draft -> Review -> Feedback -> Freeze` loop (no implementation task 
 
 ### Human Gate 3: Contract & DB Freeze
 Stop and request explicit Human approval to mark `contracts/openapi.yaml` and `.work/<###-feature>/db-design.md` as **FROZEN**:
-1. Endpoint shapes, nullability, error schemas, and AuthN/AuthZ definitions match `prototype.html` (or `spec.md` for BE-only).
+1. Endpoint shapes, nullability, error schemas, and AuthN/AuthZ definitions match approved Stitch screens (or `spec.md` for BE-only).
 2. Database schema, indexes, backfill defaults, and Two-Step Migration safety (if destructive) are approved.
 3. Compatibility classification (`Non-breaking` vs. `Breaking` + approved ADR) is confirmed.
 

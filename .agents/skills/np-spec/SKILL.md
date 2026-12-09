@@ -20,7 +20,7 @@ metadata:
 ### When NOT to Activate
 - Project-wide product initialization or multi-feature roadmap definition (use `np-prd`).
 - Pure CSS/layout/copy tweaks with zero behavioral, API, DB, or AuthZ impact under an explicit Human `[BS-2]` exemption (use `np-fast-track`).
-- Static HTML prototyping (use `np-prototype`) or API schema freezing (use `np-contract-freeze`).
+- UI design via Google Stitch MCP (use `np-ui-design`) or API schema freezing (use `np-contract-freeze`).
 
 ### Mandatory Pre-Conditions
 1. **Non-Trunk Branch Verification:** Confirm the active Git branch is **NOT** a protected trunk branch declared in `harness/policy.yaml`. If on a protected trunk branch, halt and ask the Human to create a design or feature branch (e.g., `design/001-feature` or `feat/001-feature`).
@@ -56,6 +56,7 @@ Follow the `Draft -> Review -> Feedback -> Lock` loop (no implementation task pl
    - `version`: `"1.0"` (or bumped semantic version in Delta Mode)
    - `last_updated`: `"YYYY-MM-DD"`
    - `status`: `active`
+   - Optional (populated at Step 2 for UI features): `stitch_project_id`, `stitch_screen_ids`
 2. Complete every required section from [Spec Template](assets/spec-template.md):
    - **Scope & Feature Type:** Full-Stack UI vs. Backend-Only, out-of-scope exclusions, and Delta summary (if updating).
    - **User Flows & Testable Acceptance Criteria:** Explicit `Given / When / Then` scenarios covering happy paths, boundary conditions, and failure paths.
@@ -79,7 +80,7 @@ Follow the `Draft -> Review -> Feedback -> Lock` loop (no implementation task pl
 - **No Premature Engineering:** Do not edit `contracts/openapi.yaml`, application code, or database migrations during Step 1.
 - **Protected Paths (Layer 2 `exit code 2`):** Never write to `harness/**`, `.githooks/**`, `.github/workflows/**`, `CODEOWNERS`, hook adapter JSONs, or `status: accepted` ADRs.
 - **ADR Conflict Escalation:** If a requirement contradicts an accepted ADR in `docs/decisions/INDEX.md`, highlight the conflict clearly and advise the Human to run `np-adr` before Track B begins.
-- **No Monolithic Automation & No Autonomous Git Mutations:** Stop at Gate 1. Never auto-start `np-prototype` or run `git commit` / `git push`.
+- **No Monolithic Automation & No Autonomous Git Mutations:** Stop at Gate 1. Never auto-start `np-ui-design` or run `git commit` / `git push`.
 - **`[BS-3]` & `[BS-4]` Compliance:** Respect the 3-attempt circuit breaker on any failing check and present verifiable evidence at Gate 1.
 
 ## Human Gate & Handoff Output
@@ -92,6 +93,6 @@ Stop and ask the Human to review and lock:
 
 ### Required `[BS-4]` Handoff Summary
 - **Spec Path & Version:** `docs/specs/###-feature/spec.md` (mode: `New` or `Delta vX.Y`).
-- **Feature Track Routing:** Confirm next station — `np-prototype` (Step 2) for UI features, or `np-contract-freeze` (Step 3) directly for Backend-Only features.
+- **Feature Track Routing:** Confirm next station — `np-ui-design` (Step 2) for UI features, or `np-contract-freeze` (Step 3) directly for Backend-Only features.
 - **Verification Commands & Exit Codes:** Exact `harness/checks.tsv` commands executed (`exit 0`).
 - **Change Summary:** Output of `git diff --stat`.

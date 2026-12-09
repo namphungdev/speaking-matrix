@@ -19,7 +19,7 @@ Execute this read-only diff review **ONLY AFTER** Step 4 (Independent Verificati
 - **Contract & Type Violations (`Critical`):** Are there any hand-written duplicate API DTOs, `any` casts hiding schema gaps, or hardcoded response shapes outside `contracts/openapi.yaml`?
 - **XSS & Unsafe DOM (`Critical`):** Is untrusted server/user content injected via `dangerouslySetInnerHTML` or unsanitized URLs?
 - **Missing Required UI States (`High`):** Are Empty, Loading skeleton, Error + Retry, or Form Validation states silently omitted or stubbed with placeholders?
-- **Prototype Slop & Boundary Leaks (`High`):** Did raw prototype HTML/State Switcher code leak into production components, or did a feature violate `shared -> features -> app` import rules?
+- **Design Export Slop & Boundary Leaks (`High`):** Did raw Stitch HTML/inline style exports leak into production components, or did a feature violate `shared -> features -> app` import rules?
 - **Dead Code & Unplanned Files (`High`):** Are there unused helpers, commented-out blocks, or files outside the approved plan's `File Budget` without justification?
 
 ## 4. Report Format (Embedded in `[BS-4]` Gate Handoff)

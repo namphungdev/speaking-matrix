@@ -18,7 +18,7 @@ metadata:
 - Refactoring or updating an existing `SKILL.md` or its 1-level `assets/` / `references/` files to comply with `AGENT_HARNESS_STANDARD.md` §3.
 
 ### When NOT to Activate
-- Feature delivery stations (use `np-prd`, `np-spec`, `np-prototype`, `np-contract-freeze`, `np-plan`, `np-execute`, or `np-e2e-verify`).
+- Feature delivery stations (use `np-prd`, `np-spec`, `np-ui-design`, `np-contract-freeze`, `np-plan`, `np-execute`, or `np-e2e-verify`).
 - Periodic repository documentation audits (use `np-doc-garden`).
 - Writing deterministic enforcement checks (those belong exclusively in `harness/checks/`, never inside `.agents/skills/*/scripts/`).
 

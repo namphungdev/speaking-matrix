@@ -43,7 +43,7 @@ Embedded OpenAPI schema `description`, `example`, `x-*` extension fields, and mo
 Load **only** the stack rules matching `task_type` and lock production write scope strictly to that layer:
 - **`task_type: frontend` (`sop_step: step-4`):**
   - Lock production code edits to `apps/web/` (plus checkbox updates in the plan file and `.work/<###-feature>/`).
-  - Read `apps/web/AGENTS.md`, `docs/specs/<###-feature>/prototype.html`, `contracts/openapi.yaml`, [FE Execution Rules](references/fe-execution-rules.md), and [FE Mock & State Checklist](references/fe-mock-and-state-checklist.md).
+  - Read `apps/web/AGENTS.md`, `docs/specs/<###-feature>/spec.md`, `docs/specs/_shared/DESIGN.md`, approved Stitch screens (via Stitch MCP using `stitch_project_id` / `stitch_screen_ids`), `contracts/openapi.yaml`, [FE Execution Rules](references/fe-execution-rules.md), and [FE Mock & State Checklist](references/fe-mock-and-state-checklist.md).
 - **`task_type: backend` (`sop_step: step-5`):**
   - Lock production code edits to `services/api/` (plus checkbox updates in the plan file and `.work/<###-feature>/`).
   - Read `services/api/AGENTS.md`, `docs/architecture.md`, `contracts/openapi.yaml`, [BE Execution Rules](references/be-execution-rules.md), and [BE Security & Serialization Checklist](references/be-security-and-serialization.md).

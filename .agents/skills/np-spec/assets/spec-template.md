@@ -3,6 +3,9 @@ feature: <feature-slug>
 version: "1.0"
 last_updated: "YYYY-MM-DD"
 status: active
+# Optional (populated at Step 2 for UI features):
+# stitch_project_id: "projects/<id>"
+# stitch_screen_ids: ["<screen-id>"]
 ---
 
 # Feature Specification: <Feature Title>

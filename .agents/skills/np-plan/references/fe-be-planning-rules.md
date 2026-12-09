@@ -5,7 +5,7 @@ Apply ONLY the section matching the active `task_type` (`frontend` or `backend`)
 ## A. Frontend Planning Rules (`task_type: frontend`, `sop_step: step-4`)
 
 1. **Authoritative Inputs:**
-   - Read `apps/web/AGENTS.md`, `docs/specs/<###-feature>/spec.md`, `docs/specs/<###-feature>/prototype.html`, `contracts/openapi.yaml`, and `docs/specs/_shared/design-tokens.md`.
+   - Read `apps/web/AGENTS.md`, `docs/specs/<###-feature>/spec.md`, `contracts/openapi.yaml`, `docs/specs/_shared/DESIGN.md`, and the approved Stitch screens via Stitch MCP (`get_screen` using `stitch_project_id` / `stitch_screen_ids`).
    - Confirm generated TypeScript types and mock fixtures from Step 3 exist and are current.
 2. **Architecture & Boundary Compliance:**
    - Enforce unidirectional flow (`shared -> features -> app`); zero cross-feature imports and zero barrel `index.ts` files inside feature folders.
@@ -13,7 +13,7 @@ Apply ONLY the section matching the active `task_type` (`frontend` or `backend`)
    - Isolate browser/hardware APIs (Web Speech API, MediaRecorder, AudioContext, storage) inside `apps/web/src/lib/` or `apps/web/src/hooks/`, never inside feature `api/` modules.
 3. **Contract-First & Visual Fidelity:**
    - Plan direct imports from the generated OpenAPI types module; forbid hand-written duplicate API DTO interfaces.
-   - Plan idiomatic production components translating `prototype.html` using repository design tokens and shared UI primitives (forbid raw prototype HTML or inline style copy-paste).
+   - Plan idiomatic production components translating the Stitch MCP layout using `docs/specs/_shared/DESIGN.md`, repository design tokens, and shared UI primitives (forbid raw Stitch HTML or inline style copy-paste).
    - Plan all 5 required UI states (Populated Data, Empty, Loading skeletons, Error with retry mapped to contract error envelope, Validation/Modals/Forms) plus MSW mock handlers and component tests covering every state.
 4. **Verification Commands:**
    - Resolve exact typecheck, lint, test, and build commands from `apps/web/AGENTS.md` (plus `harness/checks/run-all.mjs`).

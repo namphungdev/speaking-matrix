@@ -19,7 +19,7 @@ metadata:
 
 ### When NOT to Activate
 - Single-feature functional specification or post-deploy feature delta (use `np-spec`).
-- Visual prototyping, API contract authoring, or engineering planning/execution (use `np-prototype`, `np-contract-freeze`, `np-plan`, or `np-execute`).
+- UI design, API contract authoring, or engineering planning/execution (use `np-ui-design`, `np-contract-freeze`, `np-plan`, or `np-execute`).
 - Documentation drift audits or broken-link cleanup (use `np-doc-garden`).
 
 ### Mandatory Pre-Conditions
@@ -76,7 +76,7 @@ Follow the `Draft -> Review -> Feedback -> Lock` loop (no implementation task pl
 - **100% English Invariant:** All prose, headings, tables, and examples in `docs/PRD.md` must be written in clear English.
 - **No Production Code Changes:** `np-prd` operates strictly at Tier 1 product definition. Do not modify application source code, database migrations, or `contracts/openapi.yaml`.
 - **Protected Paths (Layer 2 `exit code 2`):** Never write to `harness/**`, `.githooks/**`, `.github/workflows/**`, `CODEOWNERS`, hook adapter JSON files, or `status: accepted` ADRs in `docs/decisions/`.
-- **No Monolithic Automation:** After **PRD Scope Lock**, stop cleanly. Do not automatically start `np-spec` or `np-prototype` without an explicit Human command.
+- **No Monolithic Automation:** After **PRD Scope Lock**, stop cleanly. Do not automatically start `np-spec` or `np-ui-design` without an explicit Human command.
 - **No Autonomous Git Mutations:** Never run `git commit`, `git push`, or `git merge` autonomously.
 - **`[BS-3]` 3-Attempt Circuit Breaker:** If any verification check fails 3 consecutive times, stop editing, preserve the working tree, write `.work/prd/debug-failure.md`, and escalate to the Human.
 - **`[BS-4]` Evidence Discipline:** Report exact check commands, exit codes, and `git diff --stat` at the Human Gate.

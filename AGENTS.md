@@ -10,7 +10,7 @@ All durable project truth lives inside Git. Read only what the active station re
 - **System Architecture:** [docs/architecture.md](docs/architecture.md) — Monorepo topology, .NET 10 Clean Architecture, React 18 SPA. **ALWAYS read before drafting plans or adding modules/entities/endpoints.**
 - **ADR Catalog:** [docs/decisions/INDEX.md](docs/decisions/INDEX.md) — 1-line summary index (`status: accepted` ADRs are immutable; template: [docs/decisions/0000-template.md](docs/decisions/0000-template.md)).
 - **Canonical API Contract:** [contracts/openapi.yaml](contracts/openapi.yaml) — Single Living Truth for FE–BE boundaries.
-- **Living Feature Truth:** `docs/specs/###-feature/{spec.md,prototype.html}` + shared design tokens in [docs/specs/_shared/design-tokens.md](docs/specs/_shared/design-tokens.md).
+- **Living Feature Truth:** `docs/specs/###-feature/spec.md` + Stitch visual contract (`stitch_project_id` / `stitch_screen_ids`) + shared design system in `docs/specs/_shared/DESIGN.md` (legacy tokens: [docs/specs/_shared/design-tokens.md](docs/specs/_shared/design-tokens.md)).
 - **Append-Only History:** `docs/plans/YYYYMMDD-HHMM-<feature>.md` (execution plans + rollback commit/tag) and `docs/log/YYYYMMDD-<feature>-<slug>.md` (change audit trail).
 - **Ephemeral Workspace (Gitignored):** `.work/<###-feature>/` (`db-design.md`, `contract-change-proposal.md`, `debug-failure.md`).
 

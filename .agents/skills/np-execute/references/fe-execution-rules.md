@@ -10,8 +10,8 @@ Apply these rules strictly when executing an approved Step 4 Frontend plan (`sop
 - Keep browser/hardware APIs (Web Speech API, Microphone/MediaRecorder, AudioContext) inside `apps/web/src/lib/` or `apps/web/src/hooks/`, never inside feature `api/` modules.
 
 ## 2. Faithful Production Translation & Contract Hygiene
-- Translate `docs/specs/<###-feature>/prototype.html` into idiomatic React + Tailwind components using repository design tokens and shared UI primitives.
-- **NEVER** raw copy-paste static prototype HTML markup, inline `<style>` blobs, or prototype State Switcher toolbars into production source files.
+- Translate the approved Stitch screens (read via Stitch MCP) into idiomatic React + Tailwind components adhering to `docs/specs/_shared/DESIGN.md`, repository architecture, and shared UI primitives, and implement all UI states specified in `docs/specs/<###-feature>/spec.md`.
+- **NEVER** raw copy-paste exported Stitch HTML markup or inline `<style>` blobs into production source files.
 - Import API request/response types directly from the generated OpenAPI module (`apps/web/src/types/openapi.generated.ts`). **NEVER** hand-write duplicate API DTO interfaces.
 - Wire MSW mock handlers/fixtures strictly conforming to `contracts/openapi.yaml` and isolate mock-to-real switching behind the shared API client (`VITE_APP_API_URL`) so Step 6 (`np-e2e-verify`) switches cleanly.
 - If any required field, enum, status code, or error envelope is missing from `contracts/openapi.yaml`, **HARD PAUSE** immediately and instruct the Human to run `np-contract-change`.
